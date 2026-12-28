@@ -7,8 +7,9 @@ ele faz careta e a palavra aparece com festa mesmo assim. Sem morbidez, sem
 punição — feito para a família jogar junta, inclusive criança em
 alfabetização (Modo Maya: palavras curtinhas, vogais destacadas, sem tempo).
 
-- **207 palavras** curadas em pt-BR, com emoji grande e dica falável
-- Categorias **Família** (Animal, Fruta, Praia, Casa, Cor, Brinquedo, Comida)
+- **249 palavras** curadas em pt-BR, com emoji grande e dica falável
+- Categorias clássicas **Família** (Animal, Fruta, Natureza, Transporte,
+  Desenho Animado, Casa, Cor, Brinquedo, Comida)
   e o clássico do Vetado! (**Pessoa, Lugar, Coisa, Ano**)
 - Cooperativo contra o app (meta de 100 pontos) ou 2 a 4 times
 - Tempo para acertar opcional (60/90/120 s) com bônus de rapidez
@@ -22,7 +23,7 @@ de verdade. Mesmo padrão do
 ## Estrutura
 
 ```
-www/index.html          o jogo completo (telas, lógica e as 207 palavras)
+www/index.html          o jogo completo (telas, lógica e as 249 palavras)
 capacitor.config.ts     appId dev.mayatech.letraaletra, appName Letra a Letra!
 resources/icon.svg      fonte do ícone (letras coloridas + tracinhos)
 package.json            dependências do Capacitor

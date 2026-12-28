@@ -530,7 +530,7 @@
       <p>Adivinhe a palavra secreta, letra por letra. Errou? O bonequinho ganha uma peça boba. <b>Sem forca, só festa!</b> 🎉</p>
     </div>
     <div class="teaser" aria-hidden="true">
-      <span>🐶 Animal</span><span>🍌 Fruta</span><span>🏖️ Praia</span><span>🧸 Brinquedo</span>
+      <span>🐶 Animal</span><span>🍌 Fruta</span><span>🌳 Natureza</span><span>🧸 Brinquedo</span>
     </div>
 
     <div class="home-actions">
@@ -906,26 +906,72 @@ const CATEGORIAS = [
     ["JABUTICABA","🌳","Bolinhas pretinhas grudadas no tronco da árvore"],
     ["TAMARINDO","🫘","Azedinho na vagem marrom, faz um suco famoso"]
   ]},
-  { id:"praia", nome:"Praia", emoji:"🏖️", cor:"#00b894", familia:true, palavras:[
-    ["AREIA","🏖️","Grãozinhos dourados onde a gente faz castelo"],
+  { id:"natureza", nome:"Natureza", emoji:"🌳", cor:"#00b894", familia:true, palavras:[
+    ["SOL","☀️","Nasce de manhã, esquenta o dia e vai embora no fim da tarde"],
+    ["LUA","🌙","Brilha no céu de noite e muda de formato"],
+    ["RIO","🏞️","Água correndo entre as margens até chegar no mar"],
     ["MAR","🌊","Água salgada sem fim, até onde a vista alcança"],
-    ["SOL","☀️","Esquenta a areia e deixa todo mundo bronzeado"],
-    ["ONDA","🏄","O surfista desliza nela até a beira"],
-    ["CONCHA","🐚","Casinha vazia que o mar deixa na areia"],
-    ["CASTELO","🏰","Feito de areia, com torres e fosso de água"],
-    ["BALDE","🪣","Enche de areia para construir na praia"],
-    ["CARANGUEJO","🦀","Anda de ladinho com as garrinhas abertas"],
-    ["ESTRELA DO MAR","⭐","Cinco pontas morando no fundo do oceano"],
-    ["CAMARÃO","🦐","Rosadinho, com bigodinhos, delícia do mar"],
-    ["PROTETOR","🧴","Passa na pele para não ficar vermelho do sol"],
-    ["BOIA","🛟","Redonda e colorida, ajuda a flutuar na água"],
-    ["MERGULHO","🤿","Máscara e tubo para ver os peixinhos debaixo da água"],
-    ["NAVIO","🚢","Gigante que atravessa o oceano carregando gente"],
-    ["BARCO","⛵","Veleja com o vento empurrando a vela"],
+    ["FLOR","🌸","Colorida e cheirosa, a abelha visita todo dia"],
+    ["NEVE","❄️","Branquinha e gelada, cai do céu no inverno"],
+    ["CHUVA","🌧️","Gotinhas caindo da nuvem, molha tudo lá fora"],
+    ["VENTO","💨","Sopra e balança a árvore, a gente sente mas não vê"],
+    ["NUVEM","☁️","Algodão branco flutuando no céu"],
+    ["ÁRVORE","🌳","Tronco, galhos e folhas, faz sombra gostosa"],
+    ["FOLHA","🍃","Verde, cai da árvore dançando no ar"],
+    ["PEDRA","🪨","Dura e pesada, fica quietinha no chão"],
+    ["LAGO","🦢","Água calminha onde o cisne nada"],
+    ["CÉU","🌤️","Azulzão durante o dia, cheio de estrela de noite"],
+    ["ESTRELA","⭐","Pontinho brilhante no céu da noite"],
+    ["ARCO ÍRIS","🌈","Faixa colorida que aparece depois da chuva"],
+    ["CACHOEIRA","💦","Água caindo de bem alto fazendo espuma"],
     ["ILHA","🏝️","Pedacinho de terra cercado de água por todos os lados"],
-    ["COQUEIRO","🌴","Árvore alta da praia que dá coco geladinho"],
-    ["GUARDA SOL","⛱️","Faz uma sombra gostosa para descansar na areia"],
-    ["PÔR DO SOL","🌅","O céu fica laranja quando o dia vai embora"]
+    ["GELO","🧊","Água dura e geladinha, derrete no copo"],
+    ["SEMENTE","🌱","Pequenininha, enterrada na terra vira planta"]
+  ]},
+  { id:"transporte", nome:"Transporte", emoji:"🚗", cor:"#2477e0", familia:true, palavras:[
+    ["CARRO","🚗","Quatro rodas, leva a família passeando pela estrada"],
+    ["MOTO","🏍️","Duas rodas e capacete, faz vrum-vrum"],
+    ["ÔNIBUS","🚌","Grandão, leva muita gente de uma vez pela cidade"],
+    ["CAMINHÃO","🚚","Carrega caixa e mudança de um lugar para outro"],
+    ["BARCO","⛵","Veleja com o vento empurrando a vela"],
+    ["NAVIO","🚢","Gigante que atravessa o oceano carregando gente"],
+    ["CANOA","🛶","Estreita, anda no rio com remo de cada lado"],
+    ["METRÔ","🚇","Trem da cidade que anda por baixo da terra"],
+    ["BONDE","🚋","Anda nos trilhos da rua, devagarinho"],
+    ["TRATOR","🚜","Rodas enormes, trabalha na roça arando a terra"],
+    ["FOGUETE","🚀","Sobe bem alto levando astronauta para o espaço"],
+    ["HELICÓPTERO","🚁","Hélice em cima, pousa em qualquer lugarzinho"],
+    ["AMBULÂNCIA","🚑","Sirene ligada correndo para socorrer quem precisa"],
+    ["SUBMARINO","🛥️","Navio que mergulha e anda debaixo da água"],
+    ["CHARRETE","🐴","Carrocinha puxada por cavalo, com banco para passear"],
+    ["PATINETE","🛴","Uma rodinha na frente, outra atrás, empurra com o pé"],
+    ["SKATE","🛹","Prancha com rodinhas para fazer manobra"],
+    ["CAMINHONETE","🛻","Carro com caçamba atrás para carregar coisa"]
+  ]},
+  { id:"desenho", nome:"Desenho Animado", emoji:"📺", cor:"#e84393", familia:true, palavras:[
+    ["NEMO","🐠","Peixinho laranja que se perdeu no oceano"],
+    ["DORY","🐟","Peixinha azul que esquece tudo rapidinho"],
+    ["ELSA","❄️","Princesa que faz gelo e neve com as mãos"],
+    ["ANNA","🌻","Irmã corajosa da princesa do gelo"],
+    ["OLAF","⛄","Boneco de neve que adora abraço quentinho"],
+    ["SIMBA","🦁","Filhote de leão que um dia vira rei"],
+    ["PUMBA","🐗","Javali engraçado, amigo do leão, sem preocupação"],
+    ["PEPPA","🐷","Porquinha rosa que adora pular na lama"],
+    ["MOANA","🌺","Menina corajosa que navega pelo oceano"],
+    ["LILO","🌴","Menina havaiana amiga de um bichinho azul do espaço"],
+    ["BINGO","🐶","Irmãzinha da cachorrinha azul da Austrália"],
+    ["MÔNICA","🐰","Menina do vestidinho vermelho e do coelhinho de pelúcia"],
+    ["MAGALI","🍉","Amiga comilona que não resiste a uma melancia"],
+    ["CEBOLINHA","🧅","Menino esperto que troca o R pelo L"],
+    ["CASCÃO","🚿","Menino que foge do banho de todo jeito"],
+    ["MICKEY","🐭","Ratinho de orelhas redondas mais famoso do mundo"],
+    ["PATETA","🐶","Cachorro alto e desajeitado que usa chapéu"],
+    ["PICA PAU","🪵","Passarinho de topete vermelho com risada engraçada"],
+    ["SCOOBY","🐕","Cachorro medroso que resolve mistério e adora biscoito"],
+    ["STITCH","👽","Bichinho azul bagunceiro vindo do espaço"],
+    ["MIRABEL","🦋","Menina de óculos redondos da família mágica"],
+    ["RAPUNZEL","🏰","Princesa do cabelo dourado bem comprido"],
+    ["EMÍLIA","🎀","Boneca de pano falante que mora no sítio"]
   ]},
   { id:"casa", nome:"Casa", emoji:"🏠", cor:"#ff4d5e", familia:true, palavras:[
     ["MESA","🍽️","Onde a família senta para comer junto"],
@@ -960,7 +1006,7 @@ const CATEGORIAS = [
     ["MARROM","🟤","Cor da terra e do chocolate"],
     ["DOURADO","✨","Brilha igualzinho a ouro"],
     ["PRATA","🥈","Brilha cinzentinho, igual a medalha de segundo lugar"],
-    ["TURQUESA","💎","Verde-azulado, cor de mar de praia paradisíaca"],
+    ["TURQUESA","💎","Verde-azulado, cor de mar bem clarinho"],
     ["LILÁS","💜","Roxinho bem clarinho, cor de florzinha do campo"],
     ["ROSA CHOQUE","💗","Um tom bem forte e chamativo, impossível passar despercebido"]
   ]},
