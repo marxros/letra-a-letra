@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.DS_Store
+
+# Projeto Android gerado localmente com `npx cap add android`
+# (fora do repo por enquanto; ver README)
+android/
+
+# Builds e artefatos
+*.apk
+*.aab
+*.keystore
+*.jks
+keystore.properties
+
+# Logs e temporários
+*.log
+.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*

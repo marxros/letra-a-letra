@@ -1,0 +1,1800 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Letra a Letra! — adivinhe a palavra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#ece9ff; --bg2:#ddd6ff; --ink:#1b1440; --muted:#5a5480;
+    --card:#ffffff; --card-ink:#1b1440; --line:rgba(27,20,64,.14);
+    --yellow:#ffc531; --coral:#ff4d5e; --teal:#00b894; --blue:#2477e0; --purple:#7c4dff; --orange:#ff8a00;
+    --shadow:0 8px 0 rgba(27,20,64,.85);
+    --bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171233; --bg2:#100b28; --ink:#f5f2ff; --muted:#b6aede;
+      --card:#ffffff; --card-ink:#1b1440; --line:rgba(245,242,255,.16);
+      --shadow:0 8px 0 rgba(0,0,0,.55);
+    }
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Archivo", system-ui, sans-serif; color:var(--ink);
+    background:
+      radial-gradient(circle 5px at 12% 8%, var(--yellow) 98%, transparent),
+      radial-gradient(circle 4px at 88% 14%, var(--coral) 98%, transparent),
+      radial-gradient(circle 4px at 78% 72%, var(--teal) 98%, transparent),
+      radial-gradient(circle 5px at 6% 62%, var(--purple) 98%, transparent),
+      radial-gradient(circle 3px at 94% 46%, var(--yellow) 98%, transparent),
+      radial-gradient(circle 3px at 30% 94%, var(--coral) 98%, transparent),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    background-attachment: fixed;
+    min-height:100dvh;
+  }
+  button, input { font:inherit; }
+  button{ cursor:pointer; border:none; background:none; color:inherit; }
+  button:active{ transform:translateY(3px); }
+  .wrap{ max-width:640px; margin:0 auto; padding:14px 16px calc(24px + var(--bottom)); min-height:100dvh; display:flex; flex-direction:column; }
+  .screen{ display:none; flex:1; flex-direction:column; position:relative; }
+  .screen.on{ display:flex; animation:screenIn .28s ease both; }
+  @keyframes screenIn{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+  [hidden]{ display:none !important; }
+
+  /* ---------- Botões chunky estilo Vetado! ---------- */
+  .btn{
+    font-family:"Fredoka", sans-serif; font-weight:700; letter-spacing:.02em;
+    border:3px solid #1b1440; border-radius:20px;
+    padding:14px 22px; font-size:1.15rem; line-height:1.1;
+    background:var(--card); color:var(--card-ink);
+    box-shadow:0 6px 0 rgba(27,20,64,.85);
+    transition:transform .06s ease, box-shadow .06s ease;
+    min-height:56px;
+  }
+  .btn:active{ transform:translateY(4px); box-shadow:0 2px 0 rgba(27,20,64,.85); }
+  .btn-jogar{
+    background:var(--yellow); color:#1b1440;
+    font-size:clamp(2rem, 9vw, 2.7rem); padding:18px 30px; border-radius:26px;
+    border-width:4px; box-shadow:0 10px 0 rgba(27,20,64,.9);
+    width:100%;
+  }
+  .btn-jogar:active{ box-shadow:0 3px 0 rgba(27,20,64,.9); }
+  .btn-coral{ background:var(--coral); color:#fff; }
+  .btn-teal{ background:var(--teal); color:#fff; }
+  .btn-blue{ background:var(--blue); color:#fff; }
+  .btn-ghost{ box-shadow:0 4px 0 rgba(27,20,64,.35); font-size:1rem; padding:11px 16px; min-height:48px; }
+  .btn-row{ display:flex; gap:12px; flex-wrap:wrap; }
+  .btn-row .btn{ flex:1; }
+
+  .panel{
+    background:var(--card); color:var(--card-ink); border-radius:24px;
+    padding:20px; border:3px solid #1b1440; box-shadow:var(--shadow);
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--card); color:var(--card-ink); font-weight:800; font-size:.92rem;
+    padding:8px 14px; border-radius:999px; border:2.5px solid #1b1440;
+    box-shadow:0 4px 0 rgba(27,20,64,.7);
+  }
+
+  /* ---------- Logo ---------- */
+  .logo{ text-align:center; margin:16px 0 6px; }
+  .logo .kicker{ font-weight:800; letter-spacing:.14em; font-size:.72rem; text-transform:uppercase; color:var(--muted); }
+  .logo h1{
+    font-family:"Fredoka", sans-serif; font-weight:700;
+    font-size:clamp(2.6rem, 13.5vw, 4.3rem);
+    line-height:1.02; margin:8px 0 10px; display:inline-block;
+  }
+  .logo h1 .stamp{
+    display:inline-block; position:relative; background:#fff;
+    border:5px solid #1b1440; border-radius:28px;
+    padding:12px 24px 16px; transform:rotate(-2deg);
+    box-shadow:0 9px 0 rgba(27,20,64,.85);
+  }
+  .logo h1 .stamp::after{
+    content:""; position:absolute; left:40px; bottom:-16px; width:26px; height:26px;
+    background:#fff; border-right:5px solid #1b1440; border-bottom:5px solid #1b1440;
+    transform:rotate(48deg) skew(12deg,12deg); border-bottom-right-radius:6px;
+  }
+  .logo .ltr{ display:inline-block; text-shadow:3px 3px 0 rgba(27,20,64,.9); animation:ltrBob 1.5s ease-in-out infinite alternate; }
+  .logo .c1{ color:#ff4d5e; --r:-4deg; } .logo .c2{ color:#ff8a00; --r:3deg; animation-delay:.1s; }
+  .logo .c3{ color:#f5b800; --r:-2deg; animation-delay:.2s; } .logo .c4{ color:#00a878; --r:4deg; animation-delay:.3s; }
+  .logo .c5{ color:#2477e0; --r:-3deg; animation-delay:.4s; } .logo .c6{ color:#7c4dff; --r:2deg; animation-delay:.5s; }
+  .logo .c7{ color:#ff4d5e; --r:7deg; animation-delay:.6s; font-size:1.12em; }
+  @keyframes ltrBob{ from{ transform:translateY(2px) rotate(var(--r,0deg)); } to{ transform:translateY(-5px) rotate(var(--r,0deg)); } }
+  .logo p{ margin:14px auto 0; max-width:44ch; color:var(--muted); font-weight:600; line-height:1.45; font-size:1.02rem; }
+  .teaser{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:18px 0 4px; }
+  .teaser span{
+    background:var(--card); color:var(--card-ink); font-weight:800; font-size:.9rem;
+    padding:8px 13px; border-radius:999px; border:2.5px solid #1b1440;
+    box-shadow:0 4px 0 rgba(27,20,64,.6); transform:rotate(-2deg);
+  }
+  .teaser span:nth-child(2){ transform:rotate(1.5deg); }
+  .teaser span:nth-child(3){ transform:rotate(-1deg); }
+  .teaser span:nth-child(4){ transform:rotate(2deg); }
+
+  .home-actions{ margin-top:26px; display:flex; flex-direction:column; gap:14px; }
+  .maya-toggle{
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.2rem;
+    background:var(--card); color:var(--card-ink);
+    border:3px solid #1b1440; border-radius:20px; padding:13px 18px;
+    box-shadow:0 6px 0 rgba(27,20,64,.85); min-height:60px; width:100%;
+  }
+  .maya-toggle .pill{
+    width:58px; height:32px; border-radius:999px; border:3px solid #1b1440;
+    background:#e4e0ff; position:relative; flex:none; transition:background .2s;
+  }
+  .maya-toggle .pill::after{
+    content:""; position:absolute; top:2px; left:3px; width:22px; height:22px;
+    border-radius:50%; background:#fff; border:2.5px solid #1b1440; transition:left .2s;
+  }
+  .maya-toggle[aria-pressed="true"]{ background:#fff3d6; }
+  .maya-toggle[aria-pressed="true"] .pill{ background:var(--teal); }
+  .maya-toggle[aria-pressed="true"] .pill::after{ left:27px; }
+  .maya-note{ text-align:center; color:var(--muted); font-weight:600; font-size:.92rem; margin:-4px 0 0; }
+  .driver-tip{
+    margin-top:auto; padding-top:22px; text-align:center;
+    color:var(--muted); font-weight:700; font-size:.95rem; line-height:1.5;
+  }
+  .score-chip-row{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .score-chip-row button.chip{ min-height:44px; }
+
+  /* ---------- Telas de escolha ---------- */
+  .screen-head{ display:flex; align-items:center; gap:12px; margin:6px 0 16px; }
+  .back-btn{
+    width:48px; height:48px; flex:none; border-radius:16px;
+    background:var(--card); color:var(--card-ink); font-size:1.4rem; font-weight:900;
+    border:3px solid #1b1440; box-shadow:0 5px 0 rgba(27,20,64,.8);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .screen-head h2{
+    font-family:"Fredoka", sans-serif; font-weight:700; margin:0;
+    font-size:clamp(1.6rem, 7vw, 2.2rem); line-height:1.05;
+  }
+  .screen-head .sub{ color:var(--muted); font-weight:700; margin:3px 0 0; font-size:.95rem; }
+  .head-spacer{ flex:1; }
+  .gear-btn{
+    width:48px; height:48px; flex:none; border-radius:50%;
+    background:var(--card); font-size:1.35rem;
+    border:3px solid #1b1440; box-shadow:0 5px 0 rgba(27,20,64,.8);
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .opt-list{ display:flex; flex-direction:column; gap:12px; }
+  .opt{
+    display:flex; align-items:center; gap:14px; text-align:left; width:100%;
+    background:var(--card); color:var(--card-ink);
+    border:3px solid #1b1440; border-radius:20px; padding:15px 18px;
+    box-shadow:0 6px 0 rgba(27,20,64,.8); min-height:68px;
+  }
+  .opt .opt-emoji{ font-size:1.9rem; line-height:1; flex:none; }
+  .opt .opt-txt{ flex:1; }
+  .opt .opt-txt b{ font-family:"Fredoka", sans-serif; font-size:1.25rem; display:block; line-height:1.15; }
+  .opt .opt-txt span{ color:#5a5480; font-weight:600; font-size:.92rem; }
+  .opt .opt-check{
+    width:34px; height:34px; flex:none; border-radius:50%;
+    border:3px solid #1b1440; background:#ece9ff; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:1.05rem;
+  }
+  .opt[aria-pressed="true"]{ background:#fff3d6; }
+  .opt[aria-pressed="true"] .opt-check{ background:var(--teal); }
+  .team-names{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .team-name-row{ display:flex; align-items:center; gap:10px; }
+  .team-dot{ width:26px; height:26px; border-radius:50%; border:3px solid #1b1440; flex:none; }
+  .team-name-row input{
+    flex:1; min-width:0; font-family:"Fredoka", sans-serif; font-weight:600; font-size:1.15rem;
+    padding:11px 14px; border:3px solid #1b1440; border-radius:14px;
+    background:#fff; color:#1b1440; min-height:50px;
+  }
+  .foot-actions{ margin-top:auto; padding-top:20px; display:flex; flex-direction:column; gap:12px; }
+  .foot-note{ text-align:center; color:var(--muted); font-weight:600; font-size:.9rem; margin:0; }
+
+  /* ---------- Categorias ---------- */
+  .cat-surprise{
+    width:100%; font-family:"Fredoka", sans-serif; font-weight:700;
+    font-size:1.5rem; padding:16px; border-radius:22px;
+    background:var(--purple); color:#fff; border:3px solid #1b1440;
+    box-shadow:0 7px 0 rgba(27,20,64,.9); min-height:68px; margin-bottom:18px;
+  }
+  .cat-section{ font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.15rem; margin:14px 2px 10px; }
+  .cat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .cat-btn{
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    background:var(--card); color:var(--card-ink);
+    border:3px solid #1b1440; border-radius:20px; padding:14px 8px 12px;
+    box-shadow:0 6px 0 var(--cat-cor, rgba(27,20,64,.8)); min-height:92px;
+  }
+  .cat-btn .cat-emoji{ font-size:2.1rem; line-height:1.1; }
+  .cat-btn .cat-nome{ font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.18rem; }
+  .vez-banner{
+    text-align:center; font-family:"Fredoka", sans-serif; font-weight:700;
+    font-size:1.15rem; padding:10px 14px; border-radius:16px; margin-bottom:14px;
+    border:3px solid #1b1440; color:#fff; box-shadow:0 5px 0 rgba(27,20,64,.8);
+  }
+  .cfg-chips{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:16px; }
+
+  /* ---------- Configurações ---------- */
+  .cfg-panel{ display:flex; flex-direction:column; gap:0; padding:8px 20px; }
+  .cfg-row{ padding:16px 0; border-bottom:2px dashed var(--line); }
+  .cfg-row:last-child{ border-bottom:none; }
+  .cfg-row .cfg-label{ font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.18rem; display:flex; align-items:center; gap:8px; }
+  .cfg-row .cfg-desc{ color:#5a5480; font-weight:600; font-size:.9rem; margin:3px 0 0; line-height:1.4; }
+  .cfg-row-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; }
+  .seg{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .seg button{
+    flex:1; min-width:70px; min-height:50px; padding:10px 8px;
+    font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.02rem;
+    background:#ece9ff; color:#1b1440; border:3px solid #1b1440; border-radius:14px;
+    box-shadow:0 4px 0 rgba(27,20,64,.7);
+  }
+  .seg button[aria-pressed="true"]{ background:var(--yellow); }
+  #cfg-dif-seg{ display:grid; grid-template-columns:1fr 1fr; }
+  .switch{ position:relative; flex:none; display:inline-block; }
+  .switch input{ position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+  .switch .track{
+    display:block; width:66px; height:38px; border-radius:999px;
+    border:3px solid #1b1440; background:#e4e0ff; position:relative; transition:background .2s;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:3px; left:4px; width:26px; height:26px;
+    border-radius:50%; background:#fff; border:2.5px solid #1b1440; transition:left .2s;
+  }
+  .switch input:checked + .track{ background:var(--teal); }
+  .switch input:checked + .track::after{ left:30px; }
+  .switch input:focus-visible + .track{ outline:3px solid var(--blue); outline-offset:2px; }
+  .cfg-link{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    padding:4px 0; min-height:48px;
+  }
+  .cfg-link .cfg-label{ flex:1; }
+  .cfg-link .cfg-val{ font-weight:800; color:#5a5480; }
+  .cfg-link .cfg-arrow{ font-weight:900; font-size:1.3rem; color:#5a5480; }
+
+  /* ---------- Jogo ---------- */
+  .game-top{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .game-top .chip{ font-size:.95rem; }
+  .timer-wrap{ margin-bottom:12px; }
+  .timer-bar{
+    height:26px; border:3px solid #1b1440; border-radius:999px;
+    background:var(--card); overflow:hidden; position:relative;
+    box-shadow:0 4px 0 rgba(27,20,64,.6);
+  }
+  .timer-fill{
+    height:100%; width:100%; border-radius:999px;
+    background:repeating-linear-gradient(45deg, var(--teal) 0 16px, #00a37e 16px 32px);
+    transition:width .15s linear;
+  }
+  .timer-fill.warn{ background:repeating-linear-gradient(45deg, var(--yellow) 0 16px, #f0a500 16px 32px); }
+  .timer-fill.danger{ background:repeating-linear-gradient(45deg, var(--coral) 0 16px, #e03347 16px 32px); animation:timerPulse .5s ease-in-out infinite alternate; }
+  @keyframes timerPulse{ from{ filter:brightness(1);} to{ filter:brightness(1.25);} }
+  .timer-label{ display:flex; justify-content:space-between; font-weight:800; font-size:.92rem; margin-top:5px; color:var(--muted); }
+  .timer-label b{ color:var(--ink); font-size:1.05rem; }
+
+  .game-main{ display:flex; flex-direction:column; gap:12px; }
+  .buddy-row{ display:flex; gap:12px; align-items:stretch; }
+  .buddy-card{
+    background:var(--card); border:3px solid #1b1440; border-radius:24px;
+    box-shadow:var(--shadow); padding:8px 6px 4px; flex:none;
+    width:158px; display:flex; flex-direction:column; align-items:center;
+  }
+  .buddy-card svg{ width:138px; height:auto; display:block; }
+  .pecas-dots{ display:flex; gap:5px; padding:2px 0 8px; }
+  .pecas-dots i{
+    width:15px; height:15px; border-radius:50%;
+    border:2.5px solid #1b1440; background:#ece9ff; display:block;
+  }
+  .pecas-dots i.on{ background:var(--coral); animation:dotPop .35s ease both; }
+  @keyframes dotPop{ 0%{ transform:scale(.4);} 60%{ transform:scale(1.35);} 100%{ transform:scale(1);} }
+
+  .hint-card{
+    flex:1; min-width:0; background:var(--card); color:var(--card-ink);
+    border:3px solid #1b1440; border-radius:24px; box-shadow:var(--shadow);
+    padding:12px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap:4px; position:relative;
+  }
+  .hint-emoji{ font-size:3.4rem; line-height:1.1; animation:hintFloat 2.4s ease-in-out infinite alternate; }
+  @keyframes hintFloat{ from{ transform:translateY(2px) rotate(-3deg);} to{ transform:translateY(-4px) rotate(3deg);} }
+  .hint-cat{ font-weight:900; letter-spacing:.1em; font-size:.72rem; text-transform:uppercase; color:#5a5480; }
+  .hint-txt{ font-weight:700; font-size:1.05rem; line-height:1.35; }
+  .hint-speak{
+    margin-top:6px; min-height:44px; padding:8px 16px;
+    font-family:"Fredoka", sans-serif; font-weight:700; font-size:.98rem;
+    background:#ece9ff; color:#1b1440; border:2.5px solid #1b1440; border-radius:999px;
+    box-shadow:0 4px 0 rgba(27,20,64,.7);
+  }
+
+  /* Bonequinho */
+  .buddy-bob{ animation:buddyBob 2.2s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center bottom; }
+  @keyframes buddyBob{ from{ transform:translateY(0);} to{ transform:translateY(-4px);} }
+  .buddy-eyes{ animation:blink 4.2s infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes blink{ 0%,92%,100%{ transform:scaleY(1);} 95%{ transform:scaleY(.08);} }
+  .peca{ opacity:0; transform:scale(.3) rotate(-14deg); transform-box:fill-box; transform-origin:center; pointer-events:none; }
+  .peca.on{ opacity:1; animation:pecaPop .55s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes pecaPop{
+    0%{ opacity:0; transform:scale(.2) rotate(-24deg); }
+    60%{ opacity:1; transform:scale(1.25) rotate(8deg); }
+    100%{ opacity:1; transform:scale(1) rotate(0deg); }
+  }
+  .buddy-svg.wiggle{ animation:wiggle .5s ease; }
+  @keyframes wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-4deg);} 55%{ transform:rotate(4deg);} 80%{ transform:rotate(-2deg);} }
+  .buddy-svg.hop{ animation:hop .45s ease; }
+  @keyframes hop{ 0%,100%{ transform:translateY(0);} 40%{ transform:translateY(-12px) scale(1.03);} }
+  .buddy-svg.party{ animation:party .6s ease-in-out infinite alternate; }
+  @keyframes party{ from{ transform:translateY(0) rotate(-3deg);} to{ transform:translateY(-10px) rotate(3deg);} }
+  .arm-l, .arm-r{ transition:transform .35s cubic-bezier(.2,1.6,.4,1); transform-box:fill-box; }
+  .arm-l{ transform-origin:right top; } .arm-r{ transform-origin:left top; }
+  .buddy-svg.party .arm-l{ transform:rotate(140deg); }
+  .buddy-svg.party .arm-r{ transform:rotate(-140deg); }
+  .tongue{ opacity:0; transform:scale(.4); transform-box:fill-box; transform-origin:center top; transition:all .3s cubic-bezier(.2,1.6,.4,1); }
+  .buddy-svg.careta .tongue{ opacity:1; transform:scale(1); }
+  .buddy-svg.careta .buddy-eyes{ animation:none; transform:scaleY(.15); }
+
+  /* Tracinhos */
+  .tiles{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:7px;
+    padding:16px 6px 6px; min-height:76px; align-items:flex-end;
+  }
+  .tile{
+    width:46px; height:60px; border-radius:13px; position:relative;
+    background:var(--card); border:3px solid #1b1440;
+    box-shadow:0 5px 0 rgba(27,20,64,.75);
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Fredoka", sans-serif; font-weight:700; font-size:2rem; color:#1b1440;
+  }
+  .tile::after{
+    content:""; position:absolute; left:9px; right:9px; bottom:8px; height:5px;
+    border-radius:99px; background:#d9d3ff;
+  }
+  .tile.revealed::after{ background:transparent; }
+  .tile .tile-ltr{ opacity:0; transform:translateY(-26px) scale(.4) rotate(-16deg); display:block; }
+  .tile.revealed .tile-ltr{ animation:tilePop .5s cubic-bezier(.2,1.7,.4,1) both; }
+  @keyframes tilePop{
+    0%{ opacity:0; transform:translateY(-30px) scale(.4) rotate(-18deg); }
+    60%{ opacity:1; transform:translateY(3px) scale(1.18) rotate(4deg); }
+    100%{ opacity:1; transform:none; }
+  }
+  .tile.space{ background:transparent; border:none; box-shadow:none; width:22px; }
+  .tile.space::after{ display:none; }
+  .tiles.sz-m .tile{ width:39px; height:53px; font-size:1.7rem; }
+  .tiles.sz-s .tile{ width:32px; height:46px; font-size:1.4rem; border-radius:10px; }
+  .tiles.sz-s{ gap:5px; }
+  .tiles.sz-xs .tile{ width:27px; height:41px; font-size:1.18rem; border-radius:9px; }
+  .tiles.sz-xs{ gap:4px; }
+
+  .feedback{
+    text-align:center; font-family:"Fredoka", sans-serif; font-weight:700;
+    font-size:1.18rem; min-height:1.7em; padding:4px 8px 8px; line-height:1.3;
+  }
+  .feedback.good{ color:#00876a; } .feedback.bad{ color:#d92c40; }
+  @media (prefers-color-scheme: dark){ .feedback.good{ color:#2fe0b8; } .feedback.bad{ color:#ff8b99; } }
+
+  /* Teclado */
+  .keyboard{ display:grid; grid-template-columns:repeat(7, 1fr); gap:7px; }
+  .keyboard.digits{ grid-template-columns:repeat(5, 1fr); }
+  .key{
+    min-height:54px; border-radius:14px; padding:6px 2px;
+    font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.35rem;
+    background:var(--card); color:var(--card-ink);
+    border:3px solid #1b1440; box-shadow:0 5px 0 rgba(27,20,64,.8);
+    display:flex; align-items:center; justify-content:center; position:relative;
+    transition:opacity .2s, background .2s;
+  }
+  .key:active{ transform:translateY(3px); box-shadow:0 2px 0 rgba(27,20,64,.8); }
+  .key.vowel{ background:#fff3d6; }
+  .key.vowel::before{
+    content:""; position:absolute; top:5px; right:5px; width:8px; height:8px;
+    border-radius:50%; background:var(--orange); border:1.5px solid #1b1440;
+  }
+  .key.hit{ background:var(--teal); color:#fff; }
+  .key.hit.vowel{ background:var(--teal); }
+  .key.miss{ background:#e9e6f7; color:#9a94c4; opacity:.55; box-shadow:0 2px 0 rgba(27,20,64,.4); }
+  .key.miss::after{
+    content:"✕"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:#d92c40; font-size:1.5rem; font-weight:900;
+  }
+  .key.shake{ animation:keyShake .4s ease; }
+  @keyframes keyShake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-4px);} 55%{ transform:translateX(4px);} 80%{ transform:translateX(-2px);} }
+  .key:disabled{ cursor:default; }
+
+  .game-actions{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .btn-chute{ width:100%; font-size:1.35rem; padding:15px; }
+  .btn-reveal{
+    align-self:center; min-height:44px; padding:8px 18px;
+    font-weight:800; color:var(--muted); font-size:.98rem; border-radius:999px;
+  }
+
+  /* ---------- Fim de rodada ---------- */
+  .end-wrap{ text-align:center; padding-top:10px; }
+  .end-emoji{ font-size:4.6rem; line-height:1.1; animation:hintFloat 1.6s ease-in-out infinite alternate; display:inline-block; }
+  .end-title{
+    font-family:"Fredoka", sans-serif; font-weight:700; margin:6px 0 2px;
+    font-size:clamp(1.9rem, 8.5vw, 2.6rem); line-height:1.1;
+  }
+  .end-sub{ color:var(--muted); font-weight:700; margin:0 0 16px; font-size:1.02rem; }
+  .end-word{
+    display:inline-block; background:#fff; color:#1b1440;
+    border:5px solid #1b1440; border-radius:26px; transform:rotate(-1.5deg);
+    padding:14px 26px 18px; box-shadow:0 9px 0 rgba(27,20,64,.85);
+    font-family:"Fredoka", sans-serif; font-weight:700;
+    font-size:clamp(2.2rem, 11vw, 3.6rem); letter-spacing:.04em; line-height:1.05;
+    max-width:100%; overflow-wrap:break-word;
+  }
+  .end-word .ltr{ display:inline-block; animation:ltrBob 1.4s ease-in-out infinite alternate; }
+  .end-hint{ color:var(--muted); font-weight:600; margin:16px auto 0; max-width:42ch; line-height:1.45; }
+  .points-box{ margin:20px auto 0; max-width:420px; text-align:left; }
+  .points-box h3{ font-family:"Fredoka", sans-serif; margin:0 0 10px; font-size:1.2rem; text-align:center; }
+  .points-line{
+    display:flex; justify-content:space-between; gap:12px;
+    font-weight:700; padding:7px 2px; border-bottom:2px dashed var(--line); font-size:1.02rem;
+  }
+  .points-line:last-child{ border-bottom:none; }
+  .points-line.total{ font-family:"Fredoka", sans-serif; font-size:1.3rem; }
+  .points-line .pts{ font-family:"Fredoka", sans-serif; font-weight:700; color:#00876a; white-space:nowrap; }
+  .scoreboard{ margin:16px auto 0; max-width:460px; display:flex; flex-direction:column; gap:10px; }
+  .score-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--card); color:var(--card-ink);
+    border:3px solid #1b1440; border-radius:18px; padding:11px 16px;
+    box-shadow:0 5px 0 rgba(27,20,64,.75); font-weight:800; font-size:1.05rem;
+  }
+  .score-row .score-pts{ margin-left:auto; font-family:"Fredoka", sans-serif; font-size:1.45rem; font-weight:700; }
+  .score-row.winner{ background:#fff3d6; }
+  .meta-bar{ height:22px; border:3px solid #1b1440; border-radius:999px; background:#fff; overflow:hidden; }
+  .meta-fill{
+    height:100%; background:repeating-linear-gradient(45deg, var(--yellow) 0 16px, #f0a500 16px 32px);
+    transition:width .8s cubic-bezier(.2,1.2,.4,1); border-radius:999px;
+  }
+  .meta-banner{
+    margin:18px auto 0; max-width:460px; padding:16px 18px;
+    background:var(--teal); color:#fff; border:3px solid #1b1440; border-radius:22px;
+    box-shadow:0 7px 0 rgba(27,20,64,.9);
+    font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.35rem; line-height:1.3;
+    animation:party .6s ease-in-out infinite alternate;
+  }
+
+  /* ---------- Overlay (chute / regras) ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:40; display:none;
+    background:rgba(23,18,51,.62); backdrop-filter:blur(3px);
+    align-items:flex-end; justify-content:center; padding:16px;
+    padding-bottom:calc(16px + var(--bottom));
+  }
+  .overlay.on{ display:flex; }
+  .overlay-card{
+    background:var(--card); color:var(--card-ink); width:100%; max-width:520px;
+    border:4px solid #1b1440; border-radius:28px; box-shadow:0 10px 0 rgba(0,0,0,.5);
+    padding:24px 22px; animation:sheetUp .3s cubic-bezier(.2,1.4,.4,1) both;
+    max-height:88dvh; overflow:auto;
+  }
+  @keyframes sheetUp{ from{ transform:translateY(46px); opacity:0;} to{ transform:none; opacity:1;} }
+  .overlay-card h2{ font-family:"Fredoka", sans-serif; font-weight:700; margin:0 0 6px; font-size:1.7rem; text-align:center; }
+  .overlay-card .ov-sub{ text-align:center; color:#5a5480; font-weight:600; margin:0 0 16px; line-height:1.45; }
+  .chute-input{
+    width:100%; text-align:center; text-transform:uppercase;
+    font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.9rem; letter-spacing:.06em;
+    padding:14px 12px; border:4px solid #1b1440; border-radius:18px;
+    background:#fff8e6; color:#1b1440; min-height:68px;
+  }
+  .chute-input.shake{ animation:keyShake .45s ease; }
+  .chute-msg{ text-align:center; font-weight:800; min-height:1.5em; margin:12px 0 2px; color:#d92c40; }
+  .overlay-actions{ display:flex; flex-direction:column; gap:11px; margin-top:14px; }
+  .rules-list{ display:flex; flex-direction:column; gap:14px; margin:6px 0 4px; }
+  .rules-list div{ display:flex; gap:12px; align-items:flex-start; font-weight:600; line-height:1.45; color:#3d3770; }
+  .rules-list .r-emoji{ font-size:1.6rem; line-height:1.2; flex:none; }
+  .rules-list b{ color:#1b1440; }
+
+  #confetti{ position:fixed; inset:0; z-index:60; pointer-events:none; }
+
+  /* ---------- Paisagem / telas largas ---------- */
+  @media (min-width:760px){
+    .cat-grid{ grid-template-columns:repeat(4, 1fr); }
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .wrap{ max-width:920px; padding-top:8px; }
+    .logo h1{ font-size:2.6rem; }
+    .logo p{ margin-top:8px; }
+    .teaser{ display:none; }
+    .home-actions{ margin-top:16px; }
+    .game-layout{ display:grid; grid-template-columns:1fr 1.15fr; gap:18px; align-items:start; }
+    .buddy-card{ width:132px; } .buddy-card svg{ width:112px; }
+    .hint-emoji{ font-size:2.5rem; }
+    .tiles{ padding-top:4px; min-height:64px; }
+    .key{ min-height:46px; font-size:1.2rem; }
+    .feedback{ padding-bottom:2px; }
+    .game-actions{ margin-top:10px; }
+    .end-emoji{ font-size:3.2rem; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .logo .ltr, .hint-emoji, .end-emoji, .buddy-bob, .meta-banner{ animation:none !important; }
+    .screen.on{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ INÍCIO ============ -->
+  <section class="screen on" id="scr-home">
+    <div class="logo">
+      <div class="kicker">o jogo de adivinhar do carro</div>
+      <h1><span class="stamp"><span class="ltr c1">L</span><span class="ltr c2">e</span><span class="ltr c3">t</span><span class="ltr c4">r</span><span class="ltr c5">a</span> <span class="ltr c6">a</span><br><span class="ltr c2">L</span><span class="ltr c3">e</span><span class="ltr c4">t</span><span class="ltr c5">r</span><span class="ltr c6">a</span><span class="ltr c7">!</span></span></h1>
+      <p>Adivinhe a palavra secreta, letra por letra. Errou? O bonequinho ganha uma peça boba. <b>Sem forca, só festa!</b> 🎉</p>
+    </div>
+    <div class="teaser" aria-hidden="true">
+      <span>🐶 Animal</span><span>🍌 Fruta</span><span>🏖️ Praia</span><span>🧸 Brinquedo</span>
+    </div>
+
+    <div class="home-actions">
+      <button class="btn btn-jogar" id="btn-play">▶ JOGAR</button>
+      <button class="maya-toggle" id="btn-maya" aria-pressed="false">
+        <span>🌈 Modo Maya</span><span class="pill" aria-hidden="true"></span>
+      </button>
+      <p class="maya-note" id="maya-note" hidden>Palavras curtinhas, vogais destacadas, sem pressa e o app fala as letras 🔊</p>
+      <div class="btn-row">
+        <button class="btn" id="btn-settings">⚙️ Configurações</button>
+        <button class="btn" id="btn-rules">❓ Como jogar</button>
+      </div>
+    </div>
+
+    <div class="score-chip-row" id="home-score" hidden></div>
+
+    <p class="driver-tip">🚗 No carro: um escriba fica com o celular,<br>o motorista só fala e chuta de ouvido!</p>
+  </section>
+
+  <!-- ============ QUEM JOGA ============ -->
+  <section class="screen" id="scr-players">
+    <div class="screen-head">
+      <button class="back-btn" data-go="scr-home" aria-label="Voltar">‹</button>
+      <div><h2>Quem joga?</h2><p class="sub">Um celular só, todo mundo junto</p></div>
+    </div>
+    <div class="opt-list" id="mode-list">
+      <button class="opt" data-mode="coop" aria-pressed="true">
+        <span class="opt-emoji">🤝</span>
+        <span class="opt-txt"><b>Todos juntos</b><span>Cooperativo contra o app: juntem 100 pontos até chegar!</span></span>
+        <span class="opt-check">✓</span>
+      </button>
+      <button class="opt" data-mode="2" aria-pressed="false">
+        <span class="opt-emoji">⚔️</span>
+        <span class="opt-txt"><b>2 times</b><span>Um time de cada vez, quem faz mais pontos?</span></span>
+        <span class="opt-check">✓</span>
+      </button>
+      <button class="opt" data-mode="3" aria-pressed="false">
+        <span class="opt-emoji">🏆</span>
+        <span class="opt-txt"><b>3 times</b><span>Rodízio de times a cada palavra</span></span>
+        <span class="opt-check">✓</span>
+      </button>
+      <button class="opt" data-mode="4" aria-pressed="false">
+        <span class="opt-emoji">🎪</span>
+        <span class="opt-txt"><b>4 times</b><span>Festa completa, quatro times no rodízio</span></span>
+        <span class="opt-check">✓</span>
+      </button>
+    </div>
+    <div class="team-names" id="team-names" hidden></div>
+    <div class="foot-actions">
+      <button class="btn btn-jogar" id="btn-players-next" style="font-size:1.7rem;">CONTINUAR →</button>
+      <p class="foot-note">Trocar o modo de jogo zera o placar.</p>
+    </div>
+  </section>
+
+  <!-- ============ CATEGORIA ============ -->
+  <section class="screen" id="scr-category">
+    <div class="screen-head">
+      <button class="back-btn" data-go="scr-players" aria-label="Voltar">‹</button>
+      <div><h2>Qual categoria?</h2><p class="sub">Toque e a palavra já aparece</p></div>
+      <div class="head-spacer"></div>
+      <button class="gear-btn" id="btn-settings-2" aria-label="Configurações">⚙️</button>
+    </div>
+    <div class="vez-banner" id="vez-banner" hidden></div>
+    <button class="cat-surprise" id="btn-surprise">🎲 Surpresa! Qualquer uma</button>
+    <div class="cat-section">🌈 Família</div>
+    <div class="cat-grid" id="cat-grid-familia"></div>
+    <div id="cat-vetado-wrap">
+      <div class="cat-section">🎩 Clássico Vetado!</div>
+      <div class="cat-grid" id="cat-grid-vetado"></div>
+    </div>
+    <p class="foot-note" id="cat-maya-note" hidden style="margin-top:16px;">🌈 Modo Maya ligado: só categorias da família, palavras curtinhas.</p>
+    <div class="cfg-chips" id="cat-cfg-chips"></div>
+  </section>
+
+  <!-- ============ CONFIGURAÇÕES ============ -->
+  <section class="screen" id="scr-settings">
+    <div class="screen-head">
+      <button class="back-btn" id="btn-settings-back" aria-label="Voltar">‹</button>
+      <div><h2>Configurações</h2><p class="sub">Do jeitinho da sua turma</p></div>
+    </div>
+    <div class="panel cfg-panel">
+      <div class="cfg-row">
+        <div class="cfg-row-head">
+          <div>
+            <div class="cfg-label">🌈 Modo Maya</div>
+            <p class="cfg-desc">Palavras curtinhas da família, vogais destacadas no teclado, o app fala a letra tocada e o tempo desliga sozinho.</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg-maya"><span class="track"></span></label>
+        </div>
+      </div>
+      <div class="cfg-row">
+        <div class="cfg-row-head">
+          <div>
+            <div class="cfg-label">⏰ Tempo para acertar</div>
+            <p class="cfg-desc">Cronômetro amigável com bônus de rapidez. Acabou o tempo? A palavra aparece com festa, sem punição.</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg-tempo"><span class="track"></span></label>
+        </div>
+        <div class="seg" id="cfg-tempo-seg">
+          <button data-seg="60" aria-pressed="false">60s</button>
+          <button data-seg="90" aria-pressed="true">90s</button>
+          <button data-seg="120" aria-pressed="false">120s</button>
+        </div>
+      </div>
+      <div class="cfg-row">
+        <div class="cfg-label">📏 Tamanho da palavra</div>
+        <p class="cfg-desc">Dificuldade pelo tamanho: curtinhas para aquecer, grandonas para os corajosos.</p>
+        <div class="seg" id="cfg-dif-seg">
+          <button data-dif="mix" aria-pressed="true">🎲 Misturado</button>
+          <button data-dif="curta" aria-pressed="false">Curtinhas</button>
+          <button data-dif="media" aria-pressed="false">Médias</button>
+          <button data-dif="grande" aria-pressed="false">Grandonas</button>
+        </div>
+      </div>
+      <div class="cfg-row">
+        <div class="cfg-row-head">
+          <div>
+            <div class="cfg-label">🔊 Som</div>
+            <p class="cfg-desc">Cliques, acertos, erro bobo, comemoração e a voz que fala letras e dicas.</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg-som" checked><span class="track"></span></label>
+        </div>
+      </div>
+      <div class="cfg-row">
+        <button class="cfg-link" id="cfg-link-players">
+          <span class="cfg-label">👥 Quem joga</span>
+          <span class="cfg-val" id="cfg-val-players">Todos juntos</span>
+          <span class="cfg-arrow">›</span>
+        </button>
+      </div>
+      <div class="cfg-row">
+        <button class="cfg-link" id="cfg-link-category">
+          <span class="cfg-label">🗂️ Categoria</span>
+          <span class="cfg-val" id="cfg-val-category">Surpresa</span>
+          <span class="cfg-arrow">›</span>
+        </button>
+      </div>
+    </div>
+    <div class="foot-actions">
+      <button class="btn btn-teal" id="btn-settings-done" style="width:100%;">Pronto! ✓</button>
+    </div>
+  </section>
+
+  <!-- ============ JOGO ============ -->
+  <section class="screen" id="scr-game">
+    <div class="game-top">
+      <button class="back-btn" id="btn-game-exit" aria-label="Sair da rodada">‹</button>
+      <span class="chip" id="game-cat-chip">🐶 Animal</span>
+      <div class="head-spacer"></div>
+      <span class="chip" id="game-score-chip">⭐ 0</span>
+    </div>
+    <div class="vez-banner" id="game-vez" hidden></div>
+    <div class="timer-wrap" id="timer-wrap">
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+      <div class="timer-label"><span>⏰ tempo para acertar</span><b id="timer-secs">90s</b></div>
+    </div>
+    <div class="timer-wrap" id="no-timer" hidden>
+      <div style="text-align:center;"><span class="chip">🐢 sem pressa, no seu tempo</span></div>
+    </div>
+
+    <div class="game-layout">
+      <div class="game-main">
+        <div class="buddy-row">
+          <div class="buddy-card">
+            <svg class="buddy-svg" id="buddy" viewBox="0 0 200 224" role="img" aria-label="Bonequinho que ganha peças bobas a cada erro">
+              <g class="buddy-bob">
+                <!-- peça: orelhas grandes -->
+                <g class="peca" id="peca-orelhas">
+                  <ellipse cx="45" cy="88" rx="16" ry="23" fill="#ffd9b3" stroke="#1b1440" stroke-width="4"/>
+                  <ellipse cx="47" cy="88" rx="7" ry="13" fill="#ffb3c2"/>
+                  <ellipse cx="155" cy="88" rx="16" ry="23" fill="#ffd9b3" stroke="#1b1440" stroke-width="4"/>
+                  <ellipse cx="153" cy="88" rx="7" ry="13" fill="#ffb3c2"/>
+                </g>
+                <!-- pernas e sapatos -->
+                <rect x="74" y="184" width="19" height="24" rx="6" fill="#2477e0" stroke="#1b1440" stroke-width="4"/>
+                <rect x="107" y="184" width="19" height="24" rx="6" fill="#2477e0" stroke="#1b1440" stroke-width="4"/>
+                <ellipse cx="82" cy="212" rx="17" ry="9" fill="#ff4d5e" stroke="#1b1440" stroke-width="4"/>
+                <ellipse cx="118" cy="212" rx="17" ry="9" fill="#ff4d5e" stroke="#1b1440" stroke-width="4"/>
+                <!-- braços -->
+                <g class="arm-l">
+                  <rect x="34" y="138" width="21" height="54" rx="10" fill="#00a37e" stroke="#1b1440" stroke-width="4" transform="rotate(16 44 142)"/>
+                  <circle cx="34" cy="192" r="11" fill="#ffd9b3" stroke="#1b1440" stroke-width="4"/>
+                </g>
+                <g class="arm-r">
+                  <rect x="145" y="138" width="21" height="54" rx="10" fill="#00a37e" stroke="#1b1440" stroke-width="4" transform="rotate(-16 156 142)"/>
+                  <circle cx="166" cy="192" r="11" fill="#ffd9b3" stroke="#1b1440" stroke-width="4"/>
+                </g>
+                <!-- corpo -->
+                <rect x="55" y="126" width="90" height="68" rx="22" fill="#00b894" stroke="#1b1440" stroke-width="4"/>
+                <path d="M55 162 h90" stroke="#ffc531" stroke-width="10"/>
+                <path d="M82 128 q18 14 36 0" fill="none" stroke="#1b1440" stroke-width="4" stroke-linecap="round"/>
+                <!-- peça: gravata borboleta -->
+                <g class="peca" id="peca-gravata">
+                  <path d="M100 140 L72 126 L72 154 Z" fill="#7c4dff" stroke="#1b1440" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M100 140 L128 126 L128 154 Z" fill="#7c4dff" stroke="#1b1440" stroke-width="4" stroke-linejoin="round"/>
+                  <circle cx="100" cy="140" r="9" fill="#ffc531" stroke="#1b1440" stroke-width="4"/>
+                </g>
+                <!-- cabeça -->
+                <circle cx="100" cy="78" r="53" fill="#ffd9b3" stroke="#1b1440" stroke-width="4"/>
+                <path d="M76 36 q4 -14 16 -10 M96 30 q8 -12 18 -6 M114 34 q12 -8 18 2" fill="none" stroke="#1b1440" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="64" cy="98" r="9" fill="#ffb3c2" opacity=".75"/>
+                <circle cx="136" cy="98" r="9" fill="#ffb3c2" opacity=".75"/>
+                <g class="buddy-eyes">
+                  <circle cx="79" cy="76" r="7" fill="#1b1440"/>
+                  <circle cx="121" cy="76" r="7" fill="#1b1440"/>
+                  <circle cx="81.5" cy="73.5" r="2.4" fill="#fff"/>
+                  <circle cx="123.5" cy="73.5" r="2.4" fill="#fff"/>
+                </g>
+                <path d="M68 60 q11 -6 22 -1 M110 59 q11 -5 22 1" fill="none" stroke="#1b1440" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M82 106 q18 15 36 0" fill="none" stroke="#1b1440" stroke-width="5" stroke-linecap="round"/>
+                <path class="tongue" d="M90 114 q10 16 20 0 q-2 14 -10 14 q-8 0 -10 -14 Z" fill="#ff7d9c" stroke="#1b1440" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- peça: bigode -->
+                <g class="peca" id="peca-bigode">
+                  <path d="M100 100 C 90 92, 70 93, 60 106 C 72 116, 92 114, 100 107 C 108 114, 128 116, 140 106 C 130 93, 110 92, 100 100 Z" fill="#5b3a1e" stroke="#1b1440" stroke-width="3.5" stroke-linejoin="round"/>
+                </g>
+                <!-- peça: nariz de palhaço -->
+                <g class="peca" id="peca-nariz">
+                  <circle cx="100" cy="90" r="16" fill="#ff2e45" stroke="#1b1440" stroke-width="4"/>
+                  <circle cx="94" cy="84" r="5" fill="#fff" opacity=".85"/>
+                </g>
+                <!-- peça: óculos tortos -->
+                <g class="peca" id="peca-oculos">
+                  <g transform="rotate(-9 100 76)">
+                    <circle cx="78" cy="76" r="21" fill="#bfe3ff" fill-opacity=".35" stroke="#7c4dff" stroke-width="6"/>
+                    <circle cx="124" cy="76" r="21" fill="#bfe3ff" fill-opacity=".35" stroke="#7c4dff" stroke-width="6"/>
+                    <path d="M99 72 q3 -5 6 0" fill="none" stroke="#7c4dff" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M57 70 L42 62 M145 70 L160 62" stroke="#7c4dff" stroke-width="6" stroke-linecap="round"/>
+                  </g>
+                </g>
+                <!-- peça: chapéu de festa -->
+                <g class="peca" id="peca-chapeu">
+                  <g transform="rotate(11 100 40)">
+                    <path d="M70 44 L100 2 L130 44 Q100 54 70 44 Z" fill="#ff4d5e" stroke="#1b1440" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M82 30 Q100 38 118 30 L124 40 Q100 49 76 40 Z" fill="#ffc531"/>
+                    <circle cx="100" cy="4" r="11" fill="#ffc531" stroke="#1b1440" stroke-width="4"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+            <div class="pecas-dots" id="pecas-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="hint-card">
+            <div class="hint-emoji" id="hint-emoji">🐶</div>
+            <div class="hint-cat" id="hint-cat">Animal</div>
+            <div class="hint-txt" id="hint-txt">Dica aqui</div>
+            <button class="hint-speak" id="btn-speak-hint">🔊 Ouvir a dica</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-side">
+        <div class="tiles" id="tiles" aria-label="Letras da palavra"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="keyboard" id="keyboard"></div>
+        <div class="game-actions">
+          <button class="btn btn-coral btn-chute" id="btn-chute">🎯 CHUTAR A PALAVRA</button>
+          <button class="btn-reveal" id="btn-reveal">🙈 Não sei… revela aí</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIM DE RODADA ============ -->
+  <section class="screen" id="scr-end">
+    <div class="end-wrap">
+      <div class="end-emoji" id="end-emoji">🎉</div>
+      <h2 class="end-title" id="end-title">Vocês acertaram!</h2>
+      <p class="end-sub" id="end-sub">Que festa!</p>
+      <div><span class="end-word" id="end-word">GATO</span></div>
+      <p class="end-hint" id="end-hint"></p>
+      <div class="meta-banner" id="meta-banner" hidden></div>
+      <div class="panel points-box" id="points-box"></div>
+      <div class="scoreboard" id="scoreboard"></div>
+    </div>
+    <div class="foot-actions">
+      <button class="btn btn-jogar" id="btn-again" style="font-size:1.8rem;">🔁 OUTRA PALAVRA</button>
+      <div class="btn-row">
+        <button class="btn" id="btn-end-category">🗂️ Trocar categoria</button>
+        <button class="btn" id="btn-end-home">🏠 Início</button>
+      </div>
+      <button class="btn-reveal" id="btn-reset-score" style="align-self:center;">Zerar o placar</button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ OVERLAY: CHUTE ============ -->
+<div class="overlay" id="ov-chute" role="dialog" aria-modal="true" aria-labelledby="chute-title">
+  <div class="overlay-card">
+    <h2 id="chute-title">🎯 Chutar a palavra</h2>
+    <p class="ov-sub" id="chute-sub">Já sabe qual é? Chute certo vale <b>+15 pontos</b> de bônus!<br>Errou o chute, o bonequinho ganha uma peça boba — e o jogo continua.</p>
+    <input class="chute-input" id="chute-input" type="text" autocomplete="off" autocapitalize="characters"
+           spellcheck="false" placeholder="DIGITE A PALAVRA" aria-label="Sua palavra">
+    <p class="chute-msg" id="chute-msg" aria-live="polite"></p>
+    <div class="overlay-actions">
+      <button class="btn btn-coral" id="btn-chute-confirm" style="width:100%; font-size:1.35rem;">CHUTAR! 🚀</button>
+      <button class="btn btn-ghost" id="btn-chute-cancel" style="width:100%;">Voltar para as letras</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ OVERLAY: COMO JOGAR ============ -->
+<div class="overlay" id="ov-rules" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+  <div class="overlay-card">
+    <h2 id="rules-title">Como jogar 🎲</h2>
+    <p class="ov-sub">Um celular só, todo mundo falando junto.</p>
+    <div class="rules-list">
+      <div><span class="r-emoji">🔤</span><span>O app sorteia uma <b>palavra secreta</b> da categoria escolhida, com desenho e dica. Toque nas letras para revelar os tracinhos.</span></div>
+      <div><span class="r-emoji">🤡</span><span>Errou a letra? Nada de forca: o bonequinho ganha uma <b>peça boba</b> — orelhas, nariz de palhaço, óculos tortos… Completou as 6 peças, ele faz careta e a palavra aparece com festa mesmo assim.</span></div>
+      <div><span class="r-emoji">🎯</span><span>Descobriu a palavra? <b>Chute a palavra inteira</b> a qualquer momento e ganhe bônus.</span></div>
+      <div><span class="r-emoji">⏰</span><span>Com o <b>tempo ligado</b>, acertar rápido rende bônus. Sem tempo, é só curtir sem pressa — perfeito para o <b>Modo Maya</b> 🌈.</span></div>
+      <div><span class="r-emoji">⭐</span><span>Letra certa vale pontos, completar a palavra vale mais. No modo <b>todos juntos</b>, a meta é <b>100 pontos</b> até chegar ao destino!</span></div>
+      <div><span class="r-emoji">🚗</span><span>No carro: um <b>escriba fixo</b> fica com o celular e o <b>motorista só fala</b>, chutando letras de ouvido.</span></div>
+    </div>
+    <div class="overlay-actions">
+      <button class="btn btn-teal" id="btn-rules-close" style="width:100%;">Entendi, bora jogar! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+"use strict";
+/* ================= Baralho de palavras =================
+   [palavra, emoji, dica falável] — a dica nunca entrega a palavra.
+   Acentos são tratados na comparação (Á = A, Ç = C). */
+const CATEGORIAS = [
+  { id:"animal", nome:"Animal", emoji:"🐶", cor:"#ff8a00", familia:true, palavras:[
+    ["GATO","🐱","Faz miau e adora um colo quentinho"],
+    ["CACHORRO","🐶","Melhor amigo, abana o rabinho quando você chega"],
+    ["PEIXE","🐠","Mora na água e faz bolhinhas"],
+    ["PATO","🦆","Faz quá-quá e adora uma lagoa"],
+    ["LEÃO","🦁","Rei da selva, com uma juba bem grande"],
+    ["ELEFANTE","🐘","Gigante cinzento com tromba comprida"],
+    ["GIRAFA","🦒","Pescoço tão longo que alcança a copa da árvore"],
+    ["MACACO","🐵","Pula de galho em galho comendo banana"],
+    ["CAVALO","🐴","Galopa rápido e adora cenoura"],
+    ["VACA","🐮","Faz muuu e dá leite fresquinho"],
+    ["PORCO","🐷","Rosadinho, adora rolar na lama"],
+    ["GALINHA","🐔","Bota ovos e cisca o quintal todinho"],
+    ["COELHO","🐰","Orelhas compridas e pula sem parar"],
+    ["TARTARUGA","🐢","Devagar e sempre, com a casinha nas costas"],
+    ["BORBOLETA","🦋","Asas coloridas que voam de flor em flor"],
+    ["ABELHA","🐝","Faz mel e zumbe de flor em flor"],
+    ["SAPO","🐸","Verde, pula alto e canta na lagoa"],
+    ["CORUJA","🦉","Acorda de noite e enxerga no escuro"],
+    ["TUBARÃO","🦈","Dentes afiados no fundo do mar"],
+    ["PINGUIM","🐧","De fraque preto e branco, desliza no gelo"],
+    ["ZEBRA","🦓","Listras pretas e brancas, prima do cavalo"],
+    ["URSO","🐻","Grandão e peludo, dorme o inverno inteiro"],
+    ["RAPOSA","🦊","Laranjinha e esperta, rabo bem peludo"],
+    ["BALEIA","🐳","O maior bicho do oceano, solta água pela cabeça"]
+  ]},
+  { id:"fruta", nome:"Fruta", emoji:"🍌", cor:"#f5b800", familia:true, palavras:[
+    ["MAÇÃ","🍎","Vermelhinha e crocante, a da Branca de Neve"],
+    ["BANANA","🍌","Amarela, docinha e o macaco adora"],
+    ["UVA","🍇","Bolinhas roxas juntinhas no cacho"],
+    ["MORANGO","🍓","Vermelho, docinho, com sementinhas por fora"],
+    ["LARANJA","🍊","Redonda, suculenta e cheia de vitamina C"],
+    ["ABACAXI","🍍","Coroa de folhas e casca toda espetadinha"],
+    ["MELANCIA","🍉","Verde por fora, vermelha e cheia de água por dentro"],
+    ["MANGA","🥭","Docinha e macia, rainha do verão nordestino"],
+    ["PERA","🍐","Verde, macia e tem formato de sininho"],
+    ["LIMÃO","🍋","Azedinho que faz a gente fazer careta"],
+    ["COCO","🥥","Água geladinha dentro de uma casca dura"],
+    ["KIWI","🥝","Pequenino, marrom por fora e verde por dentro"],
+    ["PÊSSEGO","🍑","Aveludado, docinho e bem macio"],
+    ["CEREJA","🍒","Duas bolinhas vermelhas no mesmo cabinho"],
+    ["MELÃO","🍈","Verde clarinho, docinho e refrescante"],
+    ["ABACATE","🥑","Verde, cremoso, com um caroço grandão no meio"],
+    ["AMEIXA","🫐","Roxinha, docinha, com caroço no meio"],
+    ["MARACUJÁ","🥤","Azedinho que acalma, vira um suco delicioso"],
+    ["JABUTICABA","🌳","Bolinhas pretinhas grudadas no tronco da árvore"],
+    ["TAMARINDO","🫘","Azedinho na vagem marrom, faz um suco famoso"]
+  ]},
+  { id:"praia", nome:"Praia", emoji:"🏖️", cor:"#00b894", familia:true, palavras:[
+    ["AREIA","🏖️","Grãozinhos dourados onde a gente faz castelo"],
+    ["MAR","🌊","Água salgada sem fim, até onde a vista alcança"],
+    ["SOL","☀️","Esquenta a areia e deixa todo mundo bronzeado"],
+    ["ONDA","🏄","O surfista desliza nela até a beira"],
+    ["CONCHA","🐚","Casinha vazia que o mar deixa na areia"],
+    ["CASTELO","🏰","Feito de areia, com torres e fosso de água"],
+    ["BALDE","🪣","Enche de areia para construir na praia"],
+    ["CARANGUEJO","🦀","Anda de ladinho com as garrinhas abertas"],
+    ["ESTRELA DO MAR","⭐","Cinco pontas morando no fundo do oceano"],
+    ["CAMARÃO","🦐","Rosadinho, com bigodinhos, delícia do mar"],
+    ["PROTETOR","🧴","Passa na pele para não ficar vermelho do sol"],
+    ["BOIA","🛟","Redonda e colorida, ajuda a flutuar na água"],
+    ["MERGULHO","🤿","Máscara e tubo para ver os peixinhos debaixo da água"],
+    ["NAVIO","🚢","Gigante que atravessa o oceano carregando gente"],
+    ["BARCO","⛵","Veleja com o vento empurrando a vela"],
+    ["ILHA","🏝️","Pedacinho de terra cercado de água por todos os lados"],
+    ["COQUEIRO","🌴","Árvore alta da praia que dá coco geladinho"],
+    ["GUARDA SOL","⛱️","Faz uma sombra gostosa para descansar na areia"],
+    ["PÔR DO SOL","🌅","O céu fica laranja quando o dia vai embora"]
+  ]},
+  { id:"casa", nome:"Casa", emoji:"🏠", cor:"#ff4d5e", familia:true, palavras:[
+    ["MESA","🍽️","Onde a família senta para comer junto"],
+    ["CADEIRA","🪑","Quatro pernas para sentar confortável"],
+    ["CAMA","🛏️","Onde a gente dorme e sonha"],
+    ["PORTA","🚪","Abre e fecha para entrar e sair"],
+    ["JANELA","🪟","Deixa o vento e a luz entrarem"],
+    ["SOFÁ","🛋️","Macinho para assistir desenho abraçado"],
+    ["GELADEIRA","🧊","Geladinha, guarda o leite e a fruta"],
+    ["FOGÃO","🍳","Esquenta a panela para fazer o almoço"],
+    ["CHUVEIRO","🚿","Chuva quentinha dentro do banheiro"],
+    ["ESPELHO","🪞","Mostra seu reflexo quando você se olha"],
+    ["LÂMPADA","💡","Acende e ilumina o quarto todinho"],
+    ["VENTILADOR","🌀","Gira e faz vento fresquinho no quarto"],
+    ["TRAVESSEIRO","😴","Macio para apoiar a cabeça na hora de dormir"],
+    ["COBERTOR","🛌","Quentinho para se enrolar no frio"],
+    ["ARMÁRIO","👕","Guarda roupa, sapato e brinquedo"],
+    ["RELÓGIO","⏰","Mostra as horas e acorda a gente"],
+    ["CHAVE","🔑","Abre a fechadura com um clique"],
+    ["TELEVISÃO","📺","Tela grande para ver desenho e futebol"]
+  ]},
+  { id:"cor", nome:"Cor", emoji:"🎨", cor:"#7c4dff", familia:true, palavras:[
+    ["AZUL","🔵","Cor do céu num dia de sol"],
+    ["VERMELHO","🔴","Cor do coração e do morango"],
+    ["AMARELO","🟡","Cor do sol e da banana"],
+    ["VERDE","🟢","Cor da grama e da folha"],
+    ["ROSA","🌸","Cor delicada de flor e de algodão-doce"],
+    ["ROXO","🟣","Cor da uva e da berinjela"],
+    ["LARANJA","🟠","Cor da cenoura e do pôr do sol"],
+    ["PRETO","⚫","Cor da noite sem lua"],
+    ["BRANCO","⚪","Cor da nuvem e da neve"],
+    ["MARROM","🟤","Cor da terra e do chocolate"],
+    ["DOURADO","✨","Brilha igualzinho a ouro"],
+    ["PRATA","🥈","Brilha cinzentinho, igual a medalha de segundo lugar"],
+    ["TURQUESA","💎","Verde-azulado, cor de mar de praia paradisíaca"],
+    ["LILÁS","💜","Roxinho bem clarinho, cor de florzinha do campo"],
+    ["ROSA CHOQUE","💗","Um tom bem forte e chamativo, impossível passar despercebido"]
+  ]},
+  { id:"brinquedo", nome:"Brinquedo", emoji:"🧸", cor:"#ff6b9d", familia:true, palavras:[
+    ["BOLA","⚽","Redonda, quica e todo mundo chuta"],
+    ["BONECA","🎀","Companheira de faz de conta, adora um vestidinho"],
+    ["CARRINHO","🚗","Pequenino, com rodinhas, faz vrum-vrum"],
+    ["PIPA","🪁","Voa alto no céu presa por uma linha"],
+    ["BALÃO","🎈","Enche de ar e flutua na festa"],
+    ["URSINHO","🧸","Peludinho para abraçar na hora de dormir"],
+    ["QUEBRA CABEÇA","🧩","Mil pecinhas que juntas viram um desenho"],
+    ["DOMINÓ","🎲","Pedrinhas com pontinhos para encaixar"],
+    ["BOLHA","🫧","Redondinha de sabão que estoura no ar"],
+    ["IOIÔ","🪀","Sobe e desce na cordinha sem parar"],
+    ["PATINS","🛼","Rodinhas no pé para deslizar por aí"],
+    ["BICICLETA","🚲","Duas rodas e pedal para passear"],
+    ["TREM","🚂","Faz piuí e anda nos trilhos"],
+    ["AVIÃO","✈️","Voa bem alto levando gente pelo céu"],
+    ["ROBÔ","🤖","De metal, com luzinhas e voz engraçada"],
+    ["DINOSSAURO","🦕","Bicho gigante de antigamente, só em museu agora"],
+    ["BLOCOS","🧱","Pecinhas coloridas de empilhar e derrubar"]
+  ]},
+  { id:"comida", nome:"Comida", emoji:"🍕", cor:"#e8590c", familia:true, palavras:[
+    ["PIZZA","🍕","Redonda, com queijo derretido e borda crocante"],
+    ["BOLO","🎂","Com vela acesa no aniversário, todo mundo canta"],
+    ["SORVETE","🍦","Geladinho na casquinha, derrete no sol"],
+    ["PIPOCA","🍿","Estoura na panela e acompanha o filme"],
+    ["QUEIJO","🧀","Amarelinho, com furinhos, o rato adora"],
+    ["PÃO","🍞","Quentinho da padaria, com manteiga derretendo"],
+    ["OVO","🥚","A galinha bota, a gente frita ou cozinha"],
+    ["LEITE","🥛","Branquinho, vem da vaca, bom com achocolatado"],
+    ["CHOCOLATE","🍫","Docinho marrom que derrete na boca"],
+    ["MACARRÃO","🍝","Fiozinhos compridos com molho de tomate"],
+    ["ARROZ","🍚","Branquinho, companheiro do feijão no prato"],
+    ["FEIJÃO","🫘","Caldinho gostoso, cheio de ferro e energia"],
+    ["SALADA","🥗","Folhas verdes e legumes fresquinhos"],
+    ["SOPA","🍲","Quentinha na tigela, boa no dia frio"],
+    ["PANQUECA","🥞","Massa redondinha enrolada com recheio"],
+    ["COXINHA","🍗","Salgadinho de festa em formato de gotinha"],
+    ["PASTEL","🥟","Massa crocante frita, de queijo ou de carne"],
+    ["TAPIOCA","🫓","Branquinha de goma, dobra igual a um envelope"],
+    ["CUSCUZ","🌽","Amarelinho de milho, cozido no vapor, café da manhã nordestino"],
+    ["AÇAÍ","🥣","Roxinho gelado na tigela, com banana e granola"],
+    ["BRIGADEIRO","🧁","Docinho de festa enrolado no granulado"]
+  ]},
+  { id:"pessoa", nome:"Pessoa", emoji:"🧑", cor:"#2477e0", familia:false, palavras:[
+    ["MÉDICO","🩺","Cuida da gente quando estamos dodóis"],
+    ["PROFESSOR","👩‍🏫","Ensina na escola com paciência e carinho"],
+    ["BOMBEIRO","🚒","Apaga incêndio e salva gatinho da árvore"],
+    ["POLICIAL","👮","Protege a cidade e ajuda quem precisa"],
+    ["COZINHEIRO","👨‍🍳","Faz comida deliciosa com chapéu alto"],
+    ["CANTOR","🎤","Sobe no palco e solta a voz"],
+    ["JOGADOR","🏃","Corre atrás da bola e faz gol"],
+    ["ASTRONAUTA","👨‍🚀","Viaja de foguete até as estrelas"],
+    ["PIRATA","🏴‍☠️","Navega atrás de tesouro com mapa na mão"],
+    ["PRINCESA","👸","Mora no castelo e usa coroa brilhante"],
+    ["REI","🤴","Usa coroa e manda no reino inteiro"],
+    ["RAINHA","👑","Usa coroa e governa o reino com sabedoria"],
+    ["PALHAÇO","🤡","Nariz vermelho, faz todo mundo rir no circo"],
+    ["DETETIVE","🕵️","Segue pistas com lupa para resolver o mistério"],
+    ["FAZENDEIRO","👨‍🌾","Cuida da plantação e dos bichos do campo"],
+    ["PESCADOR","🎣","Acorda cedinho e joga a rede no mar"],
+    ["MOTORISTA","🚌","Dirige com cuidado pela estrada, só falando no jogo"],
+    ["ENFERMEIRA","👩‍⚕️","Cuida dos pacientes com carinho no hospital"],
+    ["JUIZ","⚖️","Decide no tribunal e apita no jogo de futebol"],
+    ["VOVÓ","👵","Faz bolo gostoso e conta história antiga"]
+  ]},
+  { id:"lugar", nome:"Lugar", emoji:"📍", cor:"#00a878", familia:false, palavras:[
+    ["ESCOLA","🏫","Onde a gente aprende e faz amigos"],
+    ["HOSPITAL","🏥","Onde os médicos cuidam de quem está doente"],
+    ["PADARIA","🥐","Cheirinho de pão quentinho logo cedo"],
+    ["CINEMA","🎬","Tela gigante, pipoca e filme no escurinho"],
+    ["PARQUE","🌳","Árvores, lago e lugar para correr e brincar"],
+    ["FAZENDA","🚜","Campo com vaca, galinha e plantação"],
+    ["MONTANHA","⛰️","Bem alta, com o topo pertinho das nuvens"],
+    ["FLORESTA","🌲","Muitas árvores juntas, casa dos bichos"],
+    ["DESERTO","🏜️","Areia sem fim e um sol de rachar"],
+    ["CIDADE","🏙️","Prédios, ruas e muita gente morando junto"],
+    ["MERCADO","🛒","Onde compramos fruta, verdura e mantimento"],
+    ["BIBLIOTECA","📚","Silêncio e estantes cheias de livros"],
+    ["AEROPORTO","🛫","Onde os aviões pousam e decolam"],
+    ["ESTÁDIO","🏟️","Arquibancada lotada torcendo pelo time"],
+    ["MUSEU","🏛️","Guarda objetos antigos e obras de arte"],
+    ["ZOOLÓGICO","🐾","Onde visitamos bichos de todo o mundo"],
+    ["IGREJA","⛪","Lugar de rezar, com sino que toca"],
+    ["PONTE","🌉","Liga um lado ao outro por cima do rio"],
+    ["VULCÃO","🌋","Montanha que cospe lava de vez em quando"]
+  ]},
+  { id:"coisa", nome:"Coisa", emoji:"🎒", cor:"#f08c00", familia:false, palavras:[
+    ["GUARDA CHUVA","☂️","Abre na chuva para não molhar a cabeça"],
+    ["ÓCULOS","👓","Ajuda a enxergar tudo bem nítido"],
+    ["MOCHILA","🎒","Carrega caderno e lanche nas costas"],
+    ["TESOURA","✂️","Corta papel com duas lâminas"],
+    ["ESCOVA","🪥","Limpa os dentes com pasta e espuma"],
+    ["CELULAR","📱","Tela que liga, fotografa e manda mensagem"],
+    ["COMPUTADOR","💻","Teclado e tela para trabalhar e jogar"],
+    ["VIOLÃO","🎸","Seis cordas que fazem música boa"],
+    ["PIANO","🎹","Teclas brancas e pretas, som de concerto"],
+    ["LANTERNA","🔦","Faz um feixe de luz no escuro"],
+    ["MARTELO","🔨","Bate o prego na madeira, toc toc"],
+    ["GARRAFA","💧","Guarda água geladinha para a viagem"],
+    ["COLHER","🥄","Leva a sopa da tigela até a boca"],
+    ["GARFO","🍴","Espeta a comida com os dentinhos"],
+    ["PRATO","🍛","Redondo, onde a comida é servida"],
+    ["LIVRO","📖","Páginas cheias de história para ler"],
+    ["CANETA","🖊️","Escreve com tinta, não apaga fácil"],
+    ["LÁPIS","✏️","Escreve e desenha, apaga com borracha"]
+  ]},
+  { id:"ano", nome:"Ano", emoji:"📅", cor:"#7c4dff", familia:false, palavras:[
+    ["1500","⛵","As caravelas de Cabral chegaram ao Brasil"],
+    ["1822","🐎","Dom Pedro gritou: independência ou morte!"],
+    ["1888","📜","A princesa Isabel assinou a abolição da escravatura"],
+    ["1889","🇧🇷","O Brasil virou república, adeus imperador"],
+    ["1912","🧊","O navio mais famoso do mundo bateu num iceberg"],
+    ["1930","🏆","A primeira Copa do Mundo de futebol"],
+    ["1945","🕊️","Terminou a Segunda Guerra Mundial"],
+    ["1958","🏆","O Brasil ganhou sua primeira Copa do Mundo"],
+    ["1969","🚀","O homem pisou na Lua pela primeira vez"],
+    ["1970","⭐","O Brasil conquistou o tricampeonato no México"],
+    ["1989","🧱","Caiu o Muro de Berlim, na Alemanha"],
+    ["1994","🥅","O Brasil foi tetra nos Estados Unidos, nos pênaltis"],
+    ["2002","🌟","O Brasil conquistou o penta no Japão e na Coreia"],
+    ["2007","📲","O primeiro iPhone foi lançado e mudou os celulares"],
+    ["2014","🎉","A Copa do Mundo foi jogada aqui no Brasil"],
+    ["2016","🥇","Olimpíadas no Rio de Janeiro, com tocha e tudo"]
+  ]}
+];
+
+const PECAS = [
+  { id:"orelhas", nome:"orelhas gigantes", emoji:"👂" },
+  { id:"nariz",   nome:"nariz de palhaço", emoji:"🤡" },
+  { id:"oculos",  nome:"óculos tortos", emoji:"👓" },
+  { id:"chapeu",  nome:"chapéu de festa", emoji:"🎉" },
+  { id:"bigode",  nome:"bigodão", emoji:"🥸" },
+  { id:"gravata", nome:"gravata borboleta", emoji:"🎀" }
+];
+const TIMES_PADRAO = [
+  { nome:"Time Azul", cor:"#2477e0" },
+  { nome:"Time Vermelho", cor:"#ff4d5e" },
+  { nome:"Time Verde", cor:"#00a878" },
+  { nome:"Time Roxo", cor:"#7c4dff" }
+];
+const META_COOP = 100;
+const NOME_LETRA = {A:"á",B:"bê",C:"cê",D:"dê",E:"é",F:"efe",G:"gê",H:"agá",I:"i",J:"jota",K:"cá",L:"ele",M:"eme",N:"ene",O:"ó",P:"pê",Q:"quê",R:"erre",S:"esse",T:"tê",U:"u",V:"vê",W:"dáblio",X:"xis",Y:"ípsilon",Z:"zê"};
+const VOGAIS = "AEIOU";
+
+/* ================= Estado ================= */
+const cfg = {
+  maya:false, tempoOn:true, tempoSeg:90,
+  dificuldade:"mix", som:true,
+  modo:"coop", nTimes:2, categoria:"surpresa"
+};
+let placarCoop = 0;
+let times = TIMES_PADRAO.map(t => ({ nome:t.nome, cor:t.cor, pontos:0 }));
+let vezTime = 0;
+let settingsReturn = "scr-home";
+let rodada = null;
+const usadas = new Set();
+let ultimaPalavra = "";
+
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+const normKey = s => norm(s).replace(/[^A-Z0-9]/g, "");
+const letrasDe = s => norm(s).replace(/[^A-Z0-9]/g, "").length;
+const embaralhar = a => { const x=[...a]; for(let i=x.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; };
+const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-go]").forEach(b =>
+  b.addEventListener("click", () => { somClique(); showScreen(b.dataset.go); }));
+
+/* ================= Som (Web Audio) ================= */
+let audioCtx = null;
+function audio(){
+  if(!cfg.som) return null;
+  if(!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    audioCtx = new AC();
+  }
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tom(freq, dur, tipo, atraso, deslizaPara, volume){
+  const ctx = audio(); if(!ctx) return;
+  const t0 = ctx.currentTime + (atraso || 0);
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = tipo || "triangle";
+  osc.frequency.setValueAtTime(freq, t0);
+  if(deslizaPara) osc.frequency.exponentialRampToValueAtTime(deslizaPara, t0 + dur);
+  g.gain.setValueAtTime(volume || .16, t0);
+  g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(t0); osc.stop(t0 + dur + .02);
+}
+const somClique = () => tom(620, .07, "triangle", 0, 840, .08);
+const somAcerto = () => { tom(660, .12, "triangle", 0, null, .15); tom(880, .18, "triangle", .09, null, .15); };
+const somErro   = () => { tom(320, .3, "sawtooth", 0, 130, .07); tom(160, .3, "square", .02, 90, .05); };
+const somTick   = () => tom(1050, .04, "square", 0, null, .05);
+const somFesta  = () => { [523,659,784,1046].forEach((f,i)=>tom(f,.22,"triangle",i*.11,null,.16));
+                          tom(1318,.4,"triangle",.46,null,.16); tom(784,.4,"triangle",.46,null,.1); };
+const vibrar = p => { if(navigator.vibrate) navigator.vibrate(p); };
+
+function falar(texto){
+  if(!cfg.som || !("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = "pt-BR"; u.rate = .95; u.pitch = 1.05;
+    const voz = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("pt"));
+    if(voz) u.voice = voz;
+    speechSynthesis.speak(u);
+  }catch(e){ /* sem voz, sem problema */ }
+}
+
+/* ================= Confete ================= */
+const confCanvas = $("confetti"), confCtx = confCanvas.getContext("2d");
+let confPecas = [], confRaf = null;
+function confete(quantidade){
+  const n = reduzMovimento ? Math.min(30, quantidade) : quantidade;
+  confCanvas.width = innerWidth; confCanvas.height = innerHeight;
+  const cores = ["#ff4d5e","#ffc531","#00b894","#2477e0","#7c4dff","#ff8a00","#ff6b9d"];
+  for(let i=0;i<n;i++){
+    confPecas.push({
+      x: Math.random()*innerWidth, y: -30 - Math.random()*innerHeight*.35,
+      w: 7+Math.random()*8, h: 10+Math.random()*10,
+      vy: 2.2+Math.random()*3.2, vx: -1.4+Math.random()*2.8,
+      rot: Math.random()*Math.PI, vr: -.12+Math.random()*.24,
+      cor: cores[i % cores.length], circulo: Math.random() < .3
+    });
+  }
+  if(!confRaf) confLoop();
+}
+function confLoop(){
+  confCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
+  confPecas = confPecas.filter(p => p.y < innerHeight + 40);
+  for(const p of confPecas){
+    p.y += p.vy; p.x += p.vx + Math.sin(p.y/28)*1.1; p.rot += p.vr;
+    confCtx.save(); confCtx.translate(p.x, p.y); confCtx.rotate(p.rot);
+    confCtx.fillStyle = p.cor;
+    if(p.circulo){ confCtx.beginPath(); confCtx.arc(0,0,p.w/2,0,Math.PI*2); confCtx.fill(); }
+    else confCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    confCtx.restore();
+  }
+  if(confPecas.length){ confRaf = requestAnimationFrame(confLoop); }
+  else { confRaf = null; confCtx.clearRect(0,0,confCanvas.width,confCanvas.height); }
+}
+
+/* ================= Início / Modo Maya ================= */
+function aplicarMaya(ligado, anunciar){
+  cfg.maya = ligado;
+  $("btn-maya").setAttribute("aria-pressed", String(ligado));
+  $("maya-note").hidden = !ligado;
+  $("cfg-maya").checked = ligado;
+  if(ligado){
+    cfg.tempoOn = false; /* sem pressão para a Maya */
+    $("cfg-tempo").checked = false;
+    if(cfg.categoria !== "surpresa"){
+      const cat = CATEGORIAS.find(c => c.id === cfg.categoria);
+      if(cat && !cat.familia) cfg.categoria = "surpresa";
+    }
+  }
+  atualizarResumoCfg();
+  if(anunciar && ligado) falar("Modo Maya ligado! Palavras curtinhas, sem pressa.");
+}
+$("btn-maya").addEventListener("click", () => { somClique(); aplicarMaya(!cfg.maya, true); });
+$("btn-play").addEventListener("click", () => { somClique(); showScreen("scr-players"); });
+$("btn-rules").addEventListener("click", () => { somClique(); $("ov-rules").classList.add("on"); });
+$("btn-rules-close").addEventListener("click", () => { somClique(); $("ov-rules").classList.remove("on"); });
+$("ov-rules").addEventListener("click", e => { if(e.target === $("ov-rules")) $("ov-rules").classList.remove("on"); });
+
+function atualizarHomeScore(){
+  const box = $("home-score");
+  let html = "";
+  if(cfg.modo === "coop"){
+    if(placarCoop > 0)
+      html = `<span class="chip">⭐ ${placarCoop} de ${META_COOP} pontos</span>
+              <button class="chip" id="home-reset">↺ zerar</button>`;
+  } else {
+    const ativos = times.slice(0, cfg.nTimes);
+    if(ativos.some(t => t.pontos > 0))
+      html = ativos.map(t =>
+        `<span class="chip"><span class="team-dot" style="background:${t.cor};width:16px;height:16px;border-width:2px;"></span>${t.nome}: ${t.pontos}</span>`
+      ).join("") + `<button class="chip" id="home-reset">↺ zerar</button>`;
+  }
+  box.innerHTML = html;
+  box.hidden = !html;
+  const r = $("home-reset");
+  if(r) r.addEventListener("click", () => { somClique(); zerarPlacar(); atualizarHomeScore(); });
+}
+function zerarPlacar(){
+  placarCoop = 0;
+  times.forEach(t => t.pontos = 0);
+  vezTime = 0;
+}
+
+/* ================= Quem joga ================= */
+function renderTeamNames(){
+  const box = $("team-names");
+  if(cfg.modo === "coop"){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = times.slice(0, cfg.nTimes).map((t,i) => `
+    <div class="team-name-row">
+      <span class="team-dot" style="background:${t.cor}"></span>
+      <input type="text" maxlength="16" value="${t.nome.replace(/"/g,"&quot;")}"
+             data-time="${i}" aria-label="Nome do time ${i+1}" autocomplete="off">
+    </div>`).join("");
+  box.querySelectorAll("input").forEach(inp =>
+    inp.addEventListener("input", () => {
+      const nome = inp.value.trim();
+      times[+inp.dataset.time].nome = nome || TIMES_PADRAO[+inp.dataset.time].nome;
+    }));
+}
+$("mode-list").addEventListener("click", e => {
+  const btn = e.target.closest(".opt"); if(!btn) return;
+  somClique();
+  const novo = btn.dataset.mode;
+  const mudou = (novo === "coop") !== (cfg.modo === "coop") ||
+                (novo !== "coop" && +novo !== cfg.nTimes);
+  if(novo === "coop"){ cfg.modo = "coop"; }
+  else { cfg.modo = "times"; cfg.nTimes = +novo; }
+  if(mudou) zerarPlacar();
+  document.querySelectorAll("#mode-list .opt").forEach(o =>
+    o.setAttribute("aria-pressed", String(o === btn)));
+  renderTeamNames();
+  atualizarResumoCfg();
+});
+$("btn-players-next").addEventListener("click", () => {
+  somClique(); renderCategorias(); showScreen("scr-category");
+});
+
+/* ================= Categorias ================= */
+function catBtnHTML(c){
+  return `<button class="cat-btn" data-cat="${c.id}" style="--cat-cor:${c.cor}">
+            <span class="cat-emoji">${c.emoji}</span>
+            <span class="cat-nome">${c.nome}</span>
+          </button>`;
+}
+function renderCategorias(){
+  $("cat-grid-familia").innerHTML =
+    CATEGORIAS.filter(c => c.familia).map(catBtnHTML).join("");
+  $("cat-grid-vetado").innerHTML =
+    CATEGORIAS.filter(c => !c.familia).map(catBtnHTML).join("");
+  $("cat-vetado-wrap").hidden = cfg.maya;
+  $("cat-maya-note").hidden = !cfg.maya;
+  const vez = $("vez-banner");
+  if(cfg.modo === "times"){
+    const t = times[vezTime];
+    vez.hidden = false;
+    vez.style.background = t.cor;
+    vez.textContent = `🎤 Vez do ${t.nome}!`;
+  } else {
+    vez.hidden = false;
+    vez.style.background = "#00a878";
+    vez.textContent = placarCoop > 0
+      ? `🤝 Todos juntos: ⭐ ${placarCoop} de ${META_COOP} pontos`
+      : `🤝 Todos juntos contra o app: meta de ${META_COOP} pontos!`;
+  }
+  const difNome = { mix:"🎲 tamanho misturado", curta:"📏 curtinhas", media:"📏 médias", grande:"📏 grandonas" }[cfg.dificuldade];
+  $("cat-cfg-chips").innerHTML =
+    `<span class="chip">${cfg.maya ? "🌈 Modo Maya" : difNome}</span>
+     <span class="chip">${cfg.tempoOn ? "⏰ " + cfg.tempoSeg + "s por palavra" : "🐢 sem tempo"}</span>
+     <span class="chip">${cfg.som ? "🔊 som ligado" : "🔇 som desligado"}</span>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".cat-btn");
+  if(b){ somClique(); iniciarRodada(b.dataset.cat); }
+});
+$("btn-surprise").addEventListener("click", () => { somClique(); iniciarRodada("surpresa"); });
+
+/* ================= Configurações ================= */
+function abrirSettings(voltarPara){
+  settingsReturn = voltarPara;
+  sincronizarSettings();
+  showScreen("scr-settings");
+}
+function sincronizarSettings(){
+  $("cfg-maya").checked = cfg.maya;
+  $("cfg-tempo").checked = cfg.tempoOn;
+  $("cfg-som").checked = cfg.som;
+  document.querySelectorAll("#cfg-tempo-seg button").forEach(b =>
+    b.setAttribute("aria-pressed", String(+b.dataset.seg === cfg.tempoSeg)));
+  document.querySelectorAll("#cfg-dif-seg button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.dif === cfg.dificuldade)));
+  atualizarResumoCfg();
+}
+function atualizarResumoCfg(){
+  $("cfg-val-players").textContent =
+    cfg.modo === "coop" ? "Todos juntos" : cfg.nTimes + " times";
+  const cat = CATEGORIAS.find(c => c.id === cfg.categoria);
+  $("cfg-val-category").textContent = cat ? cat.nome : "Surpresa";
+}
+$("btn-settings").addEventListener("click", () => { somClique(); abrirSettings("scr-home"); });
+$("btn-settings-2").addEventListener("click", () => { somClique(); abrirSettings("scr-category"); });
+$("btn-settings-back").addEventListener("click", () => {
+  somClique();
+  if(settingsReturn === "scr-category") renderCategorias();
+  showScreen(settingsReturn);
+});
+$("btn-settings-done").addEventListener("click", () => $("btn-settings-back").click());
+$("cfg-maya").addEventListener("change", e => { somClique(); aplicarMaya(e.target.checked, false); sincronizarSettings(); });
+$("cfg-tempo").addEventListener("change", e => { cfg.tempoOn = e.target.checked; somClique(); });
+$("cfg-som").addEventListener("change", e => {
+  cfg.som = e.target.checked;
+  if(!cfg.som && "speechSynthesis" in window) speechSynthesis.cancel();
+  somClique();
+});
+$("cfg-tempo-seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  cfg.tempoSeg = +b.dataset.seg; cfg.tempoOn = true; $("cfg-tempo").checked = true;
+  somClique(); sincronizarSettings();
+});
+$("cfg-dif-seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  cfg.dificuldade = b.dataset.dif; somClique(); sincronizarSettings();
+});
+$("cfg-link-players").addEventListener("click", () => { somClique(); showScreen("scr-players"); });
+$("cfg-link-category").addEventListener("click", () => { somClique(); renderCategorias(); showScreen("scr-category"); });
+
+/* ================= Sorteio da palavra ================= */
+function poolDePalavras(catId){
+  let cats = catId === "surpresa"
+    ? CATEGORIAS.filter(c => !cfg.maya || c.familia)
+    : CATEGORIAS.filter(c => c.id === catId);
+  let pool = [];
+  for(const c of cats)
+    for(const p of c.palavras)
+      pool.push({ palavra:p[0], emoji:p[1], dica:p[2], categoria:c });
+
+  const filtrar = lista => lista.filter(item => {
+    if(item.categoria.id === "ano") return true; /* ano tem sempre 4 dígitos */
+    const n = letrasDe(item.palavra);
+    if(cfg.maya) return n <= 5;
+    if(cfg.dificuldade === "curta")  return n <= 5;
+    if(cfg.dificuldade === "media")  return n >= 6 && n <= 8;
+    if(cfg.dificuldade === "grande") return n >= 9;
+    return true;
+  });
+  let filtrado = filtrar(pool);
+  if(!filtrado.length) filtrado = pool; /* categoria sem esse tamanho: usa tudo */
+  let livres = filtrado.filter(i => !usadas.has(i.categoria.id + ":" + normKey(i.palavra)));
+  if(!livres.length){
+    filtrado.forEach(i => usadas.delete(i.categoria.id + ":" + normKey(i.palavra)));
+    livres = filtrado;
+  }
+  const semRepetir = livres.filter(i => normKey(i.palavra) !== ultimaPalavra);
+  return semRepetir.length ? semRepetir : livres;
+}
+function sortear(catId){
+  const pool = poolDePalavras(catId);
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  usadas.add(item.categoria.id + ":" + normKey(item.palavra));
+  ultimaPalavra = normKey(item.palavra);
+  return item;
+}
+
+/* ================= Rodada ================= */
+function iniciarRodada(catId){
+  cfg.categoria = catId;
+  const item = sortear(catId);
+  rodada = {
+    item,
+    categoriaEscolhida: catId,
+    norm: norm(item.palavra),
+    tentadas: new Set(),
+    erros: 0,
+    pecas: embaralhar(PECAS),
+    pontosLetras: 0,
+    encerrada: false,
+    tempoRestante: cfg.tempoSeg,
+    ultimoTick: null,
+    ultimoSegundo: null,
+    timerId: null
+  };
+  montarTelaJogo();
+  showScreen("scr-game");
+  if(cfg.tempoOn) iniciarTimer();
+  if(cfg.maya) falar("Categoria " + item.categoria.nome + ". " + item.dica);
+}
+
+function montarTelaJogo(){
+  const { item } = rodada;
+  $("game-cat-chip").textContent = item.categoria.emoji + " " + item.categoria.nome;
+  atualizarScoreChip();
+  const vez = $("game-vez");
+  if(cfg.modo === "times"){
+    vez.hidden = false;
+    vez.style.background = times[vezTime].cor;
+    vez.textContent = "🎤 Vez do " + times[vezTime].nome + " — todo mundo pode ajudar falando!";
+  } else vez.hidden = true;
+
+  $("timer-wrap").hidden = !cfg.tempoOn;
+  $("no-timer").hidden = cfg.tempoOn;
+  atualizarTimerUI();
+
+  $("hint-emoji").textContent = item.emoji;
+  $("hint-cat").textContent = "Categoria: " + item.categoria.nome;
+  $("hint-txt").textContent = item.dica;
+  $("btn-speak-hint").hidden = !cfg.som;
+
+  const buddy = $("buddy");
+  buddy.classList.remove("party", "careta", "wiggle", "hop");
+  document.querySelectorAll(".peca").forEach(p => p.classList.remove("on"));
+  document.querySelectorAll("#pecas-dots i").forEach(d => d.classList.remove("on"));
+
+  montarTracinhos();
+  montarTeclado();
+  feedback(cfg.modo === "times"
+    ? "Valendo, " + times[vezTime].nome + "! Toque numa letra 👇"
+    : "Toque numa letra para começar! 👇", "");
+}
+function atualizarScoreChip(){
+  $("game-score-chip").textContent = cfg.modo === "coop"
+    ? "⭐ " + placarCoop + " / " + META_COOP
+    : "⭐ " + times[vezTime].pontos;
+}
+function montarTracinhos(){
+  const disp = rodada.item.palavra;
+  const n = letrasDe(disp);
+  const tiles = $("tiles");
+  tiles.className = "tiles" + (n > 11 ? " sz-xs" : n > 8 ? " sz-s" : n > 6 ? " sz-m" : "");
+  tiles.innerHTML = [...disp].map(ch =>
+    ch === " "
+      ? `<span class="tile space" aria-hidden="true"></span>`
+      : `<span class="tile" data-ltr="${norm(ch)}"><span class="tile-ltr">${ch}</span></span>`
+  ).join("");
+}
+function montarTeclado(){
+  const kb = $("keyboard");
+  const ano = rodada.categoriaEscolhida === "ano" || rodada.item.categoria.id === "ano";
+  const teclas = ano ? "1234567890" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  kb.className = "keyboard" + (ano ? " digits" : "");
+  kb.innerHTML = [...teclas].map(l =>
+    `<button class="key${cfg.maya && VOGAIS.includes(l) ? " vowel" : ""}" data-key="${l}"
+             aria-label="Letra ${l}">${l}</button>`
+  ).join("");
+}
+$("keyboard").addEventListener("click", e => {
+  const b = e.target.closest(".key");
+  if(b && !b.disabled) tentarLetra(b.dataset.key, b);
+});
+document.addEventListener("keydown", e => {
+  if(!$("scr-game").classList.contains("on")) return;
+  if($("ov-chute").classList.contains("on")) return;
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  const l = norm(e.key);
+  if(/^[A-Z0-9]$/.test(l)){
+    const btn = document.querySelector(`.key[data-key="${l}"]`);
+    if(btn && !btn.disabled) tentarLetra(l, btn);
+  }
+});
+function feedback(txt, tipo){
+  const f = $("feedback");
+  f.textContent = txt;
+  f.className = "feedback" + (tipo ? " " + tipo : "");
+}
+function somarPontos(pts){
+  if(cfg.modo === "coop") placarCoop += pts;
+  else times[vezTime].pontos += pts;
+  atualizarScoreChip();
+}
+
+function tentarLetra(letra, btn){
+  if(!rodada || rodada.encerrada || rodada.tentadas.has(letra)) return;
+  rodada.tentadas.add(letra);
+  if(cfg.maya && NOME_LETRA[letra]) falar(NOME_LETRA[letra]);
+
+  const ocorrencias = [...rodada.norm].filter(ch => ch === letra).length;
+  if(ocorrencias > 0){
+    btn.classList.add("hit"); btn.disabled = true;
+    document.querySelectorAll(`.tile[data-ltr="${letra}"]`).forEach((t, i) => {
+      t.querySelector(".tile-ltr").style.animationDelay = (i * .12) + "s";
+      t.classList.add("revealed");
+    });
+    const pts = ocorrencias * 2;
+    rodada.pontosLetras += pts;
+    somarPontos(pts);
+    somAcerto(); vibrar(30);
+    const buddy = $("buddy");
+    buddy.classList.remove("hop"); void buddy.getBoundingClientRect(); buddy.classList.add("hop");
+    feedback(ocorrencias === 1
+      ? `Isso! Tem a letra ${letra}! +${pts} pontos 🎉`
+      : `Uau! Tem ${ocorrencias} letras ${letra}! +${pts} pontos 🎉`, "good");
+    if(palavraCompleta()) setTimeout(() => encerrarRodada("letras"), 750);
+  } else {
+    btn.classList.add("miss", "shake"); btn.disabled = true;
+    somErro(); vibrar(70);
+    ganharPeca(`Ops! Não tem a letra ${letra}…`);
+  }
+}
+function palavraCompleta(){
+  return [...rodada.norm].every(ch => ch === " " || rodada.tentadas.has(ch));
+}
+function ganharPeca(prefixo){
+  if(rodada.erros >= PECAS.length) return;
+  const peca = rodada.pecas[rodada.erros];
+  rodada.erros++;
+  $("peca-" + peca.id).classList.add("on");
+  const dots = document.querySelectorAll("#pecas-dots i");
+  if(dots[rodada.erros - 1]) dots[rodada.erros - 1].classList.add("on");
+  const buddy = $("buddy");
+  buddy.classList.remove("wiggle"); void buddy.getBoundingClientRect(); buddy.classList.add("wiggle");
+  feedback(`${prefixo} Ganhou ${peca.emoji} ${peca.nome}!`, "bad");
+  if(rodada.erros >= PECAS.length)
+    setTimeout(() => encerrarRodada("pecas"), 1100);
+}
+
+/* ================= Cronômetro amigável ================= */
+function iniciarTimer(){
+  pararTimer();
+  rodada.ultimoTick = performance.now();
+  rodada.ultimoSegundo = Math.ceil(rodada.tempoRestante);
+  rodada.timerId = setInterval(() => {
+    if(!rodada || rodada.encerrada) return;
+    const agora = performance.now();
+    const pausado = document.hidden || $("ov-chute").classList.contains("on");
+    if(!pausado){
+      rodada.tempoRestante -= (agora - rodada.ultimoTick) / 1000;
+      const seg = Math.ceil(rodada.tempoRestante);
+      if(seg !== rodada.ultimoSegundo){
+        rodada.ultimoSegundo = seg;
+        if(seg <= 5 && seg > 0) somTick();
+      }
+      atualizarTimerUI();
+      if(rodada.tempoRestante <= 0){
+        rodada.tempoRestante = 0;
+        atualizarTimerUI();
+        encerrarRodada("tempo");
+        return;
+      }
+    }
+    rodada.ultimoTick = agora;
+  }, 100);
+}
+function pararTimer(){
+  if(rodada && rodada.timerId){ clearInterval(rodada.timerId); rodada.timerId = null; }
+}
+function atualizarTimerUI(){
+  if(!rodada) return;
+  const total = cfg.tempoSeg;
+  const rest = Math.max(0, rodada.tempoRestante);
+  const pct = total ? (rest / total) * 100 : 100;
+  const fill = $("timer-fill");
+  fill.style.width = pct + "%";
+  fill.className = "timer-fill" + (pct <= 18 ? " danger" : pct <= 40 ? " warn" : "");
+  $("timer-secs").textContent = Math.ceil(rest) + "s";
+}
+function bonusRapidez(){
+  if(!cfg.tempoOn) return 0;
+  return Math.round(10 * Math.max(0, rodada.tempoRestante) / cfg.tempoSeg);
+}
+
+/* ================= Chute da palavra inteira ================= */
+$("btn-chute").addEventListener("click", () => {
+  if(!rodada || rodada.encerrada) return;
+  somClique();
+  const ano = rodada.item.categoria.id === "ano";
+  const inp = $("chute-input");
+  inp.value = "";
+  inp.placeholder = ano ? "DIGITE O ANO" : "DIGITE A PALAVRA";
+  inp.inputMode = ano ? "numeric" : "text";
+  $("chute-msg").textContent = "";
+  $("ov-chute").classList.add("on");
+  setTimeout(() => inp.focus(), 250);
+});
+$("btn-chute-cancel").addEventListener("click", () => {
+  somClique(); $("ov-chute").classList.remove("on");
+});
+$("ov-chute").addEventListener("click", e => {
+  if(e.target === $("ov-chute")) $("ov-chute").classList.remove("on");
+});
+$("chute-input").addEventListener("keydown", e => {
+  if(e.key === "Enter"){ e.preventDefault(); confirmarChute(); }
+});
+$("btn-chute-confirm").addEventListener("click", confirmarChute);
+function confirmarChute(){
+  if(!rodada || rodada.encerrada) return;
+  const chute = normKey($("chute-input").value);
+  if(!chute){ $("chute-msg").textContent = "Digite a palavra primeiro 😊"; return; }
+  if(chute === normKey(rodada.item.palavra)){
+    $("ov-chute").classList.remove("on");
+    revelarTudo();
+    encerrarRodada("chute");
+  } else {
+    somErro(); vibrar(70);
+    const inp = $("chute-input");
+    inp.classList.remove("shake"); void inp.getBoundingClientRect(); inp.classList.add("shake");
+    $("chute-msg").textContent = "Não era essa! 😅 Continua nas letras ou tenta outro chute.";
+    ganharPeca("Chute errado…");
+    if(rodada.erros >= PECAS.length) $("ov-chute").classList.remove("on");
+  }
+}
+function revelarTudo(){
+  document.querySelectorAll(".tile[data-ltr]").forEach((t, i) => {
+    if(!t.classList.contains("revealed")){
+      t.querySelector(".tile-ltr").style.animationDelay = (i * .07) + "s";
+      t.classList.add("revealed");
+    }
+  });
+}
+$("btn-reveal").addEventListener("click", () => {
+  if(!rodada || rodada.encerrada) return;
+  somClique(); revelarTudo(); encerrarRodada("revelou");
+});
+$("btn-game-exit").addEventListener("click", () => {
+  somClique(); pararTimer(); rodada = null;
+  atualizarHomeScore(); showScreen("scr-home");
+});
+$("btn-speak-hint").addEventListener("click", () => {
+  if(rodada) falar("Categoria " + rodada.item.categoria.nome + ". " + rodada.item.dica);
+});
+
+/* ================= Fim de rodada ================= */
+function encerrarRodada(motivo){
+  if(!rodada || rodada.encerrada) return;
+  rodada.encerrada = true;
+  pararTimer();
+  revelarTudo();
+  const acertou = motivo === "letras" || motivo === "chute";
+  const buddy = $("buddy");
+  if(acertou){ buddy.classList.add("party"); somFesta(); vibrar([40,60,40,60,90]); }
+  else if(motivo === "pecas"){ buddy.classList.add("careta", "party"); somFesta(); vibrar([60,40,60]); }
+  else { buddy.classList.add("party"); somFesta(); }
+
+  let bonusCompletar = 0, bonusChute = 0, bonusTempo = 0;
+  if(motivo === "letras"){ bonusCompletar = 10; bonusTempo = bonusRapidez(); }
+  if(motivo === "chute"){ bonusChute = 15; bonusTempo = bonusRapidez(); }
+  const bonusTotal = bonusCompletar + bonusChute + bonusTempo;
+  if(bonusTotal) somarPontos(bonusTotal);
+  const totalRodada = rodada.pontosLetras + bonusTotal;
+
+  const nomeTime = cfg.modo === "times" ? times[vezTime].nome : null;
+  const titulos = {
+    letras: ["🎉", cfg.modo === "times" ? nomeTime + " acertou!" : "Vocês acertaram!",
+             "Letra por letra, sem pressa e com festa!"],
+    chute:  ["🎯", "Chute certeiro!", "Sabia a palavra inteira — que memória boa!"],
+    pecas:  ["🤪", "Que careta engraçada!",
+             "O bonequinho ficou todo enfeitado, e a palavra aparece com festa mesmo assim!"],
+    tempo:  ["⏰", "O tempo acabou, mas olha só!",
+             "Sem punição: a palavra se revela e a brincadeira continua."],
+    revelou:["🙈", "Sem problema nenhum!",
+             "Essa era difícil mesmo. A próxima vai ser moleza!"]
+  }[motivo];
+
+  /* pequena pausa para ver a palavra se revelar no jogo */
+  setTimeout(() => {
+    $("end-emoji").textContent = titulos[0];
+    $("end-title").textContent = titulos[1];
+    $("end-sub").textContent = titulos[2];
+    const cores = ["#ff4d5e","#ff8a00","#f5b800","#00a878","#2477e0","#7c4dff"];
+    $("end-word").innerHTML = [...rodada.item.palavra].map((ch, i) =>
+      ch === " " ? " " :
+      `<span class="ltr" style="color:${cores[i % cores.length]};animation-delay:${i * .09}s">${ch}</span>`
+    ).join("");
+    $("end-hint").textContent =
+      rodada.item.emoji + " " + rodada.item.categoria.nome + " — " + rodada.item.dica;
+
+    let linhas = "";
+    if(rodada.pontosLetras > 0)
+      linhas += `<div class="points-line"><span>🔤 Letras certas</span><span class="pts">+${rodada.pontosLetras}</span></div>`;
+    if(bonusCompletar)
+      linhas += `<div class="points-line"><span>🏁 Completou a palavra</span><span class="pts">+${bonusCompletar}</span></div>`;
+    if(bonusChute)
+      linhas += `<div class="points-line"><span>🎯 Bônus do chute</span><span class="pts">+${bonusChute}</span></div>`;
+    if(bonusTempo > 0)
+      linhas += `<div class="points-line"><span>⚡ Bônus de rapidez</span><span class="pts">+${bonusTempo}</span></div>`;
+    if(!linhas)
+      linhas = `<div class="points-line"><span>🌈 Dessa vez foi só diversão</span><span class="pts">+0</span></div>`;
+    linhas += `<div class="points-line total"><span>Total da rodada</span><span class="pts">+${totalRodada} ⭐</span></div>`;
+    $("points-box").innerHTML = "<h3>Pontos da rodada</h3>" + linhas;
+
+    renderPlacar();
+    const meta = $("meta-banner");
+    if(cfg.modo === "coop" && placarCoop >= META_COOP){
+      meta.hidden = false;
+      meta.innerHTML = "🏆 Vocês venceram o app!<br>" + placarCoop + " pontos — meta batida!";
+      confete(220);
+    } else {
+      meta.hidden = true;
+      confete(acertou ? 170 : 90);
+    }
+    if(cfg.maya) falar((acertou ? "Muito bem! " : "Olha só! ") +
+                       "A palavra era " + rodada.item.palavra.toLowerCase() + ".");
+    showScreen("scr-end");
+    if(cfg.modo === "times") vezTime = (vezTime + 1) % cfg.nTimes;
+  }, motivo === "pecas" ? 900 : 650);
+}
+function renderPlacar(){
+  const box = $("scoreboard");
+  if(cfg.modo === "coop"){
+    const pct = Math.min(100, placarCoop / META_COOP * 100);
+    box.innerHTML = `
+      <div class="score-row"><span>🤝 Pontos do carro</span>
+        <span class="score-pts">⭐ ${placarCoop} / ${META_COOP}</span></div>
+      <div class="meta-bar"><div class="meta-fill" style="width:0%"></div></div>`;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const f = box.querySelector(".meta-fill");
+        if(f) f.style.width = pct + "%";
+      }));
+  } else {
+    const ativos = times.slice(0, cfg.nTimes);
+    const maior = Math.max(...ativos.map(t => t.pontos));
+    box.innerHTML = ativos.map(t => `
+      <div class="score-row${t.pontos === maior && maior > 0 ? " winner" : ""}">
+        <span class="team-dot" style="background:${t.cor}"></span>
+        <span>${t.nome}${t.pontos === maior && maior > 0 ? " 👑" : ""}</span>
+        <span class="score-pts">⭐ ${t.pontos}</span>
+      </div>`).join("");
+  }
+}
+$("btn-again").addEventListener("click", () => {
+  somClique();
+  iniciarRodada(rodada ? rodada.categoriaEscolhida : cfg.categoria);
+});
+$("btn-end-category").addEventListener("click", () => {
+  somClique(); renderCategorias(); showScreen("scr-category");
+});
+$("btn-end-home").addEventListener("click", () => {
+  somClique(); atualizarHomeScore(); showScreen("scr-home");
+});
+$("btn-reset-score").addEventListener("click", () => {
+  somClique(); zerarPlacar(); renderPlacar();
+  $("meta-banner").hidden = true;
+});
+
+/* ================= Início ================= */
+renderCategorias();
+atualizarHomeScore();
+atualizarResumoCfg();
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
