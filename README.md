@@ -5,7 +5,7 @@ bonequinho ganha uma peça boba (orelhas gigantes, nariz de palhaço, óculos
 tortos, chapéu de festa, bigodão, gravata borboleta). Se completar as seis,
 ele faz careta e a palavra aparece com festa mesmo assim. Sem morbidez, sem
 punição — feito para a família jogar junta, inclusive criança em
-alfabetização (Modo Maya: palavras curtinhas, vogais destacadas, sem tempo).
+alfabetização (Modo Kids: palavras curtinhas, vogais destacadas, sem tempo).
 
 - **249 palavras** curadas em pt-BR, com emoji grande e dica falável
 - Categorias clássicas **Família** (Animal, Fruta, Natureza, Transporte,

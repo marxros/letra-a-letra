@@ -121,25 +121,25 @@
   .teaser span:nth-child(4){ transform:rotate(2deg); }
 
   .home-actions{ margin-top:26px; display:flex; flex-direction:column; gap:14px; }
-  .maya-toggle{
+  .kids-toggle{
     display:flex; align-items:center; justify-content:center; gap:12px;
     font-family:"Fredoka", sans-serif; font-weight:700; font-size:1.2rem;
     background:var(--card); color:var(--card-ink);
     border:3px solid #1b1440; border-radius:20px; padding:13px 18px;
     box-shadow:0 6px 0 rgba(27,20,64,.85); min-height:60px; width:100%;
   }
-  .maya-toggle .pill{
+  .kids-toggle .pill{
     width:58px; height:32px; border-radius:999px; border:3px solid #1b1440;
     background:#e4e0ff; position:relative; flex:none; transition:background .2s;
   }
-  .maya-toggle .pill::after{
+  .kids-toggle .pill::after{
     content:""; position:absolute; top:2px; left:3px; width:22px; height:22px;
     border-radius:50%; background:#fff; border:2.5px solid #1b1440; transition:left .2s;
   }
-  .maya-toggle[aria-pressed="true"]{ background:#fff3d6; }
-  .maya-toggle[aria-pressed="true"] .pill{ background:var(--teal); }
-  .maya-toggle[aria-pressed="true"] .pill::after{ left:27px; }
-  .maya-note{ text-align:center; color:var(--muted); font-weight:600; font-size:.92rem; margin:-4px 0 0; }
+  .kids-toggle[aria-pressed="true"]{ background:#fff3d6; }
+  .kids-toggle[aria-pressed="true"] .pill{ background:var(--teal); }
+  .kids-toggle[aria-pressed="true"] .pill::after{ left:27px; }
+  .kids-note{ text-align:center; color:var(--muted); font-weight:600; font-size:.92rem; margin:-4px 0 0; }
   .driver-tip{
     margin-top:auto; padding-top:22px; text-align:center;
     color:var(--muted); font-weight:700; font-size:.95rem; line-height:1.5;
@@ -535,10 +535,10 @@
 
     <div class="home-actions">
       <button class="btn btn-jogar" id="btn-play">▶ JOGAR</button>
-      <button class="maya-toggle" id="btn-maya" aria-pressed="false">
-        <span>🌈 Modo Maya</span><span class="pill" aria-hidden="true"></span>
+      <button class="kids-toggle" id="btn-kids" aria-pressed="false">
+        <span>🌈 Modo Kids</span><span class="pill" aria-hidden="true"></span>
       </button>
-      <p class="maya-note" id="maya-note" hidden>Palavras curtinhas, vogais destacadas, sem pressa e o app fala as letras 🔊</p>
+      <p class="kids-note" id="kids-note" hidden>Palavras curtinhas, vogais destacadas, sem pressa e o app fala as letras 🔊</p>
       <div class="btn-row">
         <button class="btn" id="btn-settings">⚙️ Configurações</button>
         <button class="btn" id="btn-rules">❓ Como jogar</button>
@@ -601,7 +601,7 @@
       <div class="cat-section">🎩 Clássico Vetado!</div>
       <div class="cat-grid" id="cat-grid-vetado"></div>
     </div>
-    <p class="foot-note" id="cat-maya-note" hidden style="margin-top:16px;">🌈 Modo Maya ligado: só categorias da família, palavras curtinhas.</p>
+    <p class="foot-note" id="cat-kids-note" hidden style="margin-top:16px;">🌈 Modo Kids ligado: só categorias da família, palavras curtinhas.</p>
     <div class="cfg-chips" id="cat-cfg-chips"></div>
   </section>
 
@@ -615,10 +615,10 @@
       <div class="cfg-row">
         <div class="cfg-row-head">
           <div>
-            <div class="cfg-label">🌈 Modo Maya</div>
+            <div class="cfg-label">🌈 Modo Kids</div>
             <p class="cfg-desc">Palavras curtinhas da família, vogais destacadas no teclado, o app fala a letra tocada e o tempo desliga sozinho.</p>
           </div>
-          <label class="switch"><input type="checkbox" id="cfg-maya"><span class="track"></span></label>
+          <label class="switch"><input type="checkbox" id="cfg-kids"><span class="track"></span></label>
         </div>
       </div>
       <div class="cfg-row">
@@ -840,7 +840,7 @@
       <div><span class="r-emoji">🔤</span><span>O app sorteia uma <b>palavra secreta</b> da categoria escolhida, com desenho e dica. Toque nas letras para revelar os tracinhos.</span></div>
       <div><span class="r-emoji">🤡</span><span>Errou a letra? Nada de forca: o bonequinho ganha uma <b>peça boba</b> — orelhas, nariz de palhaço, óculos tortos… Completou as 6 peças, ele faz careta e a palavra aparece com festa mesmo assim.</span></div>
       <div><span class="r-emoji">🎯</span><span>Descobriu a palavra? <b>Chute a palavra inteira</b> a qualquer momento e ganhe bônus.</span></div>
-      <div><span class="r-emoji">⏰</span><span>Com o <b>tempo ligado</b>, acertar rápido rende bônus. Sem tempo, é só curtir sem pressa — perfeito para o <b>Modo Maya</b> 🌈.</span></div>
+      <div><span class="r-emoji">⏰</span><span>Com o <b>tempo ligado</b>, acertar rápido rende bônus. Sem tempo, é só curtir sem pressa — perfeito para o <b>Modo Kids</b> 🌈.</span></div>
       <div><span class="r-emoji">⭐</span><span>Letra certa vale pontos, completar a palavra vale mais. No modo <b>todos juntos</b>, a meta é <b>100 pontos</b> até chegar ao destino!</span></div>
       <div><span class="r-emoji">🚗</span><span>No carro: um <b>escriba fixo</b> fica com o celular e o <b>motorista só fala</b>, chutando letras de ouvido.</span></div>
     </div>
@@ -1155,7 +1155,7 @@ const VOGAIS = "AEIOU";
 
 /* ================= Estado ================= */
 const cfg = {
-  maya:false, tempoOn:true, tempoSeg:90,
+  kids:false, tempoOn:true, tempoSeg:90,
   dificuldade:"mix", som:true,
   modo:"coop", nTimes:2, categoria:"surpresa"
 };
@@ -1258,14 +1258,14 @@ function confLoop(){
   else { confRaf = null; confCtx.clearRect(0,0,confCanvas.width,confCanvas.height); }
 }
 
-/* ================= Início / Modo Maya ================= */
-function aplicarMaya(ligado, anunciar){
-  cfg.maya = ligado;
-  $("btn-maya").setAttribute("aria-pressed", String(ligado));
-  $("maya-note").hidden = !ligado;
-  $("cfg-maya").checked = ligado;
+/* ================= Início / Modo Kids ================= */
+function aplicarKids(ligado, anunciar){
+  cfg.kids = ligado;
+  $("btn-kids").setAttribute("aria-pressed", String(ligado));
+  $("kids-note").hidden = !ligado;
+  $("cfg-kids").checked = ligado;
   if(ligado){
-    cfg.tempoOn = false; /* sem pressão para a Maya */
+    cfg.tempoOn = false; /* sem pressão para as crianças */
     $("cfg-tempo").checked = false;
     if(cfg.categoria !== "surpresa"){
       const cat = CATEGORIAS.find(c => c.id === cfg.categoria);
@@ -1273,9 +1273,9 @@ function aplicarMaya(ligado, anunciar){
     }
   }
   atualizarResumoCfg();
-  if(anunciar && ligado) falar("Modo Maya ligado! Palavras curtinhas, sem pressa.");
+  if(anunciar && ligado) falar("Modo Kids ligado! Palavras curtinhas, sem pressa.");
 }
-$("btn-maya").addEventListener("click", () => { somClique(); aplicarMaya(!cfg.maya, true); });
+$("btn-kids").addEventListener("click", () => { somClique(); aplicarKids(!cfg.kids, true); });
 $("btn-play").addEventListener("click", () => { somClique(); showScreen("scr-players"); });
 $("btn-rules").addEventListener("click", () => { somClique(); $("ov-rules").classList.add("on"); });
 $("btn-rules-close").addEventListener("click", () => { somClique(); $("ov-rules").classList.remove("on"); });
@@ -1353,8 +1353,8 @@ function renderCategorias(){
     CATEGORIAS.filter(c => c.familia).map(catBtnHTML).join("");
   $("cat-grid-vetado").innerHTML =
     CATEGORIAS.filter(c => !c.familia).map(catBtnHTML).join("");
-  $("cat-vetado-wrap").hidden = cfg.maya;
-  $("cat-maya-note").hidden = !cfg.maya;
+  $("cat-vetado-wrap").hidden = cfg.kids;
+  $("cat-kids-note").hidden = !cfg.kids;
   const vez = $("vez-banner");
   if(cfg.modo === "times"){
     const t = times[vezTime];
@@ -1370,7 +1370,7 @@ function renderCategorias(){
   }
   const difNome = { mix:"🎲 tamanho misturado", curta:"📏 curtinhas", media:"📏 médias", grande:"📏 grandonas" }[cfg.dificuldade];
   $("cat-cfg-chips").innerHTML =
-    `<span class="chip">${cfg.maya ? "🌈 Modo Maya" : difNome}</span>
+    `<span class="chip">${cfg.kids ? "🌈 Modo Kids" : difNome}</span>
      <span class="chip">${cfg.tempoOn ? "⏰ " + cfg.tempoSeg + "s por palavra" : "🐢 sem tempo"}</span>
      <span class="chip">${cfg.som ? "🔊 som ligado" : "🔇 som desligado"}</span>`;
 }
@@ -1387,7 +1387,7 @@ function abrirSettings(voltarPara){
   showScreen("scr-settings");
 }
 function sincronizarSettings(){
-  $("cfg-maya").checked = cfg.maya;
+  $("cfg-kids").checked = cfg.kids;
   $("cfg-tempo").checked = cfg.tempoOn;
   $("cfg-som").checked = cfg.som;
   document.querySelectorAll("#cfg-tempo-seg button").forEach(b =>
@@ -1410,7 +1410,7 @@ $("btn-settings-back").addEventListener("click", () => {
   showScreen(settingsReturn);
 });
 $("btn-settings-done").addEventListener("click", () => $("btn-settings-back").click());
-$("cfg-maya").addEventListener("change", e => { somClique(); aplicarMaya(e.target.checked, false); sincronizarSettings(); });
+$("cfg-kids").addEventListener("change", e => { somClique(); aplicarKids(e.target.checked, false); sincronizarSettings(); });
 $("cfg-tempo").addEventListener("change", e => { cfg.tempoOn = e.target.checked; somClique(); });
 $("cfg-som").addEventListener("change", e => {
   cfg.som = e.target.checked;
@@ -1432,7 +1432,7 @@ $("cfg-link-category").addEventListener("click", () => { somClique(); renderCate
 /* ================= Sorteio da palavra ================= */
 function poolDePalavras(catId){
   let cats = catId === "surpresa"
-    ? CATEGORIAS.filter(c => !cfg.maya || c.familia)
+    ? CATEGORIAS.filter(c => !cfg.kids || c.familia)
     : CATEGORIAS.filter(c => c.id === catId);
   let pool = [];
   for(const c of cats)
@@ -1442,7 +1442,7 @@ function poolDePalavras(catId){
   const filtrar = lista => lista.filter(item => {
     if(item.categoria.id === "ano") return true; /* ano tem sempre 4 dígitos */
     const n = letrasDe(item.palavra);
-    if(cfg.maya) return n <= 5;
+    if(cfg.kids) return n <= 5;
     if(cfg.dificuldade === "curta")  return n <= 5;
     if(cfg.dificuldade === "media")  return n >= 6 && n <= 8;
     if(cfg.dificuldade === "grande") return n >= 9;
@@ -1487,7 +1487,7 @@ function iniciarRodada(catId){
   montarTelaJogo();
   showScreen("scr-game");
   if(cfg.tempoOn) iniciarTimer();
-  if(cfg.maya) falar("Categoria " + item.categoria.nome + ". " + item.dica);
+  if(cfg.kids) falar("Categoria " + item.categoria.nome + ". " + item.dica);
 }
 
 function montarTelaJogo(){
@@ -1543,7 +1543,7 @@ function montarTeclado(){
   const teclas = ano ? "1234567890" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   kb.className = "keyboard" + (ano ? " digits" : "");
   kb.innerHTML = [...teclas].map(l =>
-    `<button class="key${cfg.maya && VOGAIS.includes(l) ? " vowel" : ""}" data-key="${l}"
+    `<button class="key${cfg.kids && VOGAIS.includes(l) ? " vowel" : ""}" data-key="${l}"
              aria-label="Letra ${l}">${l}</button>`
   ).join("");
 }
@@ -1575,7 +1575,7 @@ function somarPontos(pts){
 function tentarLetra(letra, btn){
   if(!rodada || rodada.encerrada || rodada.tentadas.has(letra)) return;
   rodada.tentadas.add(letra);
-  if(cfg.maya && NOME_LETRA[letra]) falar(NOME_LETRA[letra]);
+  if(cfg.kids && NOME_LETRA[letra]) falar(NOME_LETRA[letra]);
 
   const ocorrencias = [...rodada.norm].filter(ch => ch === letra).length;
   if(ocorrencias > 0){
@@ -1791,7 +1791,7 @@ function encerrarRodada(motivo){
       meta.hidden = true;
       confete(acertou ? 170 : 90);
     }
-    if(cfg.maya) falar((acertou ? "Muito bem! " : "Olha só! ") +
+    if(cfg.kids) falar((acertou ? "Muito bem! " : "Olha só! ") +
                        "A palavra era " + rodada.item.palavra.toLowerCase() + ".");
     showScreen("scr-end");
     if(cfg.modo === "times") vezTime = (vezTime + 1) % cfg.nTimes;
