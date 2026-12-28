@@ -6,11 +6,13 @@ tortos, chapéu de festa, bigodão, gravata borboleta). Se completar as seis,
 ele faz careta e a palavra aparece com festa mesmo assim. Sem morbidez, sem
 punição — feito para a família jogar junta, inclusive criança em
 alfabetização (Modo Kids: palavras curtinhas, vogais destacadas, sem tempo).
+O mascote é o **Teco**, o tatu-bola laranja: errou, ele enrola (“Enrolei!”)
+e ganha a peça boba na carapaça.
 
-- **249 palavras** curadas em pt-BR, com emoji grande e dica falável
-- Categorias clássicas **Família** (Animal, Fruta, Natureza, Transporte,
-  Desenho Animado, Casa, Cor, Brinquedo, Comida)
-  e o clássico do Vetado! (**Pessoa, Lugar, Coisa, Ano**)
+- **249 palavras** curadas em pt-BR, com emoji e dica falável
+- **13 categorias**: Família (Animal, Fruta, Natureza, Transporte,
+  Desenho Animado, Casa, Cor, Brinquedo, Comida) e o clássico do Vetado!
+  (**Pessoa, Lugar, Coisa, Ano**)
 - Cooperativo contra o app (meta de 100 pontos) ou 2 a 4 times
 - Tempo para acertar opcional (60/90/120 s) com bônus de rapidez
 - Animações, confete, som e voz pt-BR que fala a dica e a letra tocada
@@ -19,6 +21,22 @@ O jogo é um app web em `www/index.html` (HTML/CSS/JS puro, sem build)
 embrulhado com [Capacitor](https://capacitorjs.com/) para virar app Android
 de verdade. Mesmo padrão do
 [vetado-app](https://github.com/marxros/vetado-app).
+
+## Voz do Teco
+
+Quem fala é a voz do aparelho/navegador (`speechSynthesis`), **sem áudio
+gravado**. O jogo escolhe a melhor voz pt-BR disponível no aparelho
+(vozes naturais/online, Google e Microsoft na frente; voz robótica só se
+não houver alternativa), fala frases curtas e espera os sons de
+acerto/erro/festa terminarem para não falar por cima. No Modo Kids fala a
+letra tocada e a dica, mais devagar.
+
+Limite honesto: a qualidade depende das vozes instaladas no celular. Se o
+aparelho só tiver uma voz robótica em pt-BR, é ela que vai tocar — o jogo
+não tem como inventar uma voz melhor sem gravar áudio próprio. Dá para
+conferir qual voz foi escolhida (e ouvir o bordão) em
+**Configurações → Testar a voz do Teco**. O interruptor **Som** desliga
+também a voz.
 
 ## Estrutura
 
