@@ -226,7 +226,7 @@
     box-shadow:0 4px 0 rgba(27,20,64,.7);
   }
   .seg button[aria-pressed="true"]{ background:var(--yellow); }
-  #cfg-dif-seg{ display:grid; grid-template-columns:1fr 1fr; }
+  #cfg-dif-seg, #cfg-tempo-seg{ display:grid; grid-template-columns:1fr 1fr; }
   .switch{ position:relative; flex:none; display:inline-block; }
   .switch input{ position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
   .switch .track{
@@ -753,14 +753,10 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
         </div>
       </div>
       <div class="cfg-row">
-        <div class="cfg-row-head">
-          <div>
-            <div class="cfg-label">⏰ Tempo para acertar</div>
-            <p class="cfg-desc">Bônus de rapidez. Acabou? A palavra aparece, sem punição.</p>
-          </div>
-          <label class="switch"><input type="checkbox" id="cfg-tempo"><span class="track"></span></label>
-        </div>
-        <div class="seg" id="cfg-tempo-seg">
+        <div class="cfg-label">⏰ Tempo para acertar</div>
+        <p class="cfg-desc"><b>Sem tempo</b>: sem contagem, sem barra e sem bônus de rapidez — no seu ritmo. Com tempo: bônus de rapidez. O Modo Kids é sempre sem tempo.</p>
+        <div class="seg" id="cfg-tempo-seg" role="group" aria-label="Tempo para acertar">
+          <button data-seg="0" aria-pressed="false">🐢 Sem tempo</button>
           <button data-seg="60" aria-pressed="false">60s</button>
           <button data-seg="90" aria-pressed="true">90s</button>
           <button data-seg="120" aria-pressed="false">120s</button>
@@ -830,7 +826,7 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
       <div class="timer-label"><span>⏰ tempo para acertar</span><b id="timer-secs">90s</b></div>
     </div>
     <div class="timer-wrap" id="no-timer" hidden>
-      <div style="text-align:center;"><span class="chip">🐢 sem pressa, no seu tempo</span></div>
+      <div style="text-align:center;"><span class="chip">🐢 Sem tempo — sem pressa, no seu ritmo</span></div>
     </div>
 
     <div class="game-layout">
@@ -955,7 +951,7 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
       <div><span class="r-emoji">🔤</span><span>Toque nas letras para revelar a <b>palavra secreta</b>.</span></div>
       <div><span class="r-emoji">🤡</span><span>Errou? O <b>Teco</b> enrola (“Enrolei!”) e ganha uma <b>peça boba</b>. Com 6 peças, a palavra aparece com festa.</span></div>
       <div><span class="r-emoji">🎯</span><span>Sabe a palavra? <b>Chute</b> e ganhe bônus.</span></div>
-      <div><span class="r-emoji">⏰</span><span>Tempo ligado = bônus de rapidez. <b>Modo Kids</b> 🌈 é sem pressa.</span></div>
+      <div><span class="r-emoji">⏰</span><span>Escolha <b>Sem tempo</b> nas Configurações para jogar sem contagem. Com tempo, vale bônus de rapidez. <b>Modo Kids</b> 🌈 é sempre sem tempo.</span></div>
       <div><span class="r-emoji">⭐</span><span>Todos juntos: meta de <b>100 pontos</b>!</span></div>
       <div><span class="r-emoji">🔊</span><span>A voz só sai ao tocar nos <b>ícones 🔊</b> — ou ligue <b>“Ler em voz alta automaticamente”</b> nas Configurações.</span></div>
       <div><span class="r-emoji">🚗</span><span>No carro, o <b>motorista só fala</b>; o escriba toca.</span></div>
@@ -1275,6 +1271,7 @@ const cfg = {
   dificuldade:"mix", som:true, vozAuto:false, /* acessibilidade: voz automática desligada por padrão */
   modo:"coop", nTimes:2, categoria:"surpresa"
 };
+const tempoAtivo = () => cfg.tempoOn && !cfg.kids; /* "Sem tempo" ou Modo Kids: sem contagem, sem barra, sem bônus */
 let placarCoop = 0;
 let times = TIMES_PADRAO.map(t => ({ nome:t.nome, cor:t.cor, pontos:0 }));
 let vezTime = 0;
@@ -1470,8 +1467,8 @@ function aplicarKids(ligado, anunciar){
   $("kids-note").hidden = !ligado;
   $("cfg-kids").checked = ligado;
   if(ligado){
-    cfg.tempoOn = false; /* sem pressão para as crianças */
-    $("cfg-tempo").checked = false;
+    /* sem pressão para as crianças: tempoAtivo() desliga a contagem no Kids,
+       sem apagar a opção de tempo escolhida para o modo normal */
     if(cfg.categoria !== "surpresa"){
       const cat = CATEGORIAS.find(c => c.id === cfg.categoria);
       if(cat && !cat.familia) cfg.categoria = "surpresa";
@@ -1576,7 +1573,7 @@ function renderCategorias(){
   const difNome = { mix:"🎲 tamanho misturado", curta:"📏 curtinhas", media:"📏 médias", grande:"📏 grandonas" }[cfg.dificuldade];
   $("cat-cfg-chips").innerHTML =
     `<span class="chip">${cfg.kids ? "🌈 Modo Kids" : difNome}</span>
-     <span class="chip">${cfg.tempoOn ? "⏰ " + cfg.tempoSeg + "s por palavra" : "🐢 sem tempo"}</span>
+     <span class="chip">${tempoAtivo() ? "⏰ " + cfg.tempoSeg + "s por palavra" : "🐢 Sem tempo"}</span>
      <span class="chip">${cfg.som ? "🔊 som ligado" : "🔇 som desligado"}</span>`;
 }
 document.addEventListener("click", e => {
@@ -1593,11 +1590,12 @@ function abrirSettings(voltarPara){
 }
 function sincronizarSettings(){
   $("cfg-kids").checked = cfg.kids;
-  $("cfg-tempo").checked = cfg.tempoOn;
   $("cfg-som").checked = cfg.som;
   $("cfg-voz-auto").checked = cfg.vozAuto;
-  document.querySelectorAll("#cfg-tempo-seg button").forEach(b =>
-    b.setAttribute("aria-pressed", String(+b.dataset.seg === cfg.tempoSeg)));
+  document.querySelectorAll("#cfg-tempo-seg button").forEach(b => {
+    const seg = +b.dataset.seg;
+    b.setAttribute("aria-pressed", String(seg === 0 ? !cfg.tempoOn : (cfg.tempoOn && seg === cfg.tempoSeg)));
+  });
   document.querySelectorAll("#cfg-dif-seg button").forEach(b =>
     b.setAttribute("aria-pressed", String(b.dataset.dif === cfg.dificuldade)));
   atualizarResumoCfg();
@@ -1617,7 +1615,6 @@ $("btn-settings-back").addEventListener("click", () => {
 });
 $("btn-settings-done").addEventListener("click", () => $("btn-settings-back").click());
 $("cfg-kids").addEventListener("change", e => { somClique(); aplicarKids(e.target.checked, false); sincronizarSettings(); });
-$("cfg-tempo").addEventListener("change", e => { cfg.tempoOn = e.target.checked; somClique(); });
 $("cfg-som").addEventListener("change", e => {
   cfg.som = e.target.checked;
   if(!cfg.som) cancelarFala(); /* interruptor do som manda também na voz */
@@ -1639,7 +1636,9 @@ $("btn-testar-voz").addEventListener("click", () => {
 });
 $("cfg-tempo-seg").addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
-  cfg.tempoSeg = +b.dataset.seg; cfg.tempoOn = true; $("cfg-tempo").checked = true;
+  const seg = +b.dataset.seg;
+  if(seg === 0){ cfg.tempoOn = false; } /* Sem tempo */
+  else { cfg.tempoSeg = seg; cfg.tempoOn = true; }
   somClique(); sincronizarSettings();
 });
 $("cfg-dif-seg").addEventListener("click", e => {
@@ -1706,7 +1705,7 @@ function iniciarRodada(catId){
   };
   montarTelaJogo();
   showScreen("scr-game");
-  if(cfg.tempoOn) iniciarTimer();
+  if(tempoAtivo()) iniciarTimer();
   if(cfg.kids) falar("Categoria " + item.categoria.nome + ". " + item.dica, { espera: 300 });
 }
 
@@ -1721,8 +1720,8 @@ function montarTelaJogo(){
     vez.textContent = "🎤 Vez do " + times[vezTime].nome + "!";
   } else vez.hidden = true;
 
-  $("timer-wrap").hidden = !cfg.tempoOn;
-  $("no-timer").hidden = cfg.tempoOn;
+  $("timer-wrap").hidden = !tempoAtivo();
+  $("no-timer").hidden = tempoAtivo();
   atualizarTimerUI();
 
   $("hint-emoji").textContent = item.emoji;
@@ -1883,7 +1882,7 @@ function atualizarTimerUI(){
   $("timer-secs").textContent = Math.ceil(rest) + "s";
 }
 function bonusRapidez(){
-  if(!cfg.tempoOn) return 0;
+  if(!tempoAtivo()) return 0; /* Sem tempo/Kids: sem bônus de rapidez */
   return Math.round(10 * Math.max(0, rodada.tempoRestante) / cfg.tempoSeg);
 }
 
