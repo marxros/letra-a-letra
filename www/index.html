@@ -521,7 +521,13 @@
   .end-emoji{ font-size:1.5rem; line-height:1.15; }
   .teco-ov{ width:54px; height:54px; display:block; margin:0 auto; animation:tecoBob 2.2s ease-in-out infinite alternate; }
   /* poses do Teco na partida: principal / enrolado no erro / festa no fim */
-  .buddy-card{ cursor:pointer; }
+  .buddy-card{ cursor:pointer; position:relative; }
+  .voz-badge{
+    position:absolute; top:-10px; right:-10px; z-index:2;
+    width:34px; height:34px; display:flex; align-items:center; justify-content:center;
+    font-size:1rem; background:#ece9ff; border:2.5px solid #1b1440; border-radius:50%;
+    box-shadow:0 3px 0 rgba(27,20,64,.7);
+  }
   .teco-pose{ opacity:0; transition:opacity .18s ease; }
   .teco-pose-base{ opacity:1; }
   .buddy-svg.enrolado .teco-pose-base, .buddy-svg.festa-pose .teco-pose-base{ opacity:0; }
@@ -654,7 +660,7 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
       <button class="teco-home-btn" id="btn-teco-home" aria-label="Teco, o tatu-bola mascote. Toque para ouvir o nome dele">
         <svg viewBox="0 0 600 600" role="img" aria-hidden="true"><use href="#teco-principal"/></svg>
       </button>
-      <p class="teco-bubble">Oi, eu sou o <b>Teco</b>! <b>Enrolei!</b></p>
+      <p class="teco-bubble">Oi, eu sou o <b>Teco</b>! <b>Enrolei!</b> 🔊</p>
     </div>
 
     <div class="home-actions">
@@ -662,7 +668,7 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
       <button class="kids-toggle" id="btn-kids" aria-pressed="false">
         <span>🌈 Modo Kids</span><span class="pill" aria-hidden="true"></span>
       </button>
-      <p class="kids-note" id="kids-note" hidden>Curtinhas, vogais destacadas, sem pressa 🔊</p>
+      <p class="kids-note" id="kids-note" hidden>Curtinhas, vogais destacadas, sem pressa</p>
       <div class="home-links">
         <button class="btn" id="btn-settings">⚙️ Configurações</button>
         <button class="btn" id="btn-rules">❓ Como jogar</button>
@@ -741,7 +747,7 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
         <div class="cfg-row-head">
           <div>
             <div class="cfg-label">🌈 Modo Kids</div>
-            <p class="cfg-desc">Curtinhas, vogais destacadas, fala a letra e desliga o tempo.</p>
+            <p class="cfg-desc">Curtinhas, vogais destacadas e desliga o tempo.</p>
           </div>
           <label class="switch"><input type="checkbox" id="cfg-kids"><span class="track"></span></label>
         </div>
@@ -774,12 +780,21 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
         <div class="cfg-row-head">
           <div>
             <div class="cfg-label">🔊 Som</div>
-            <p class="cfg-desc">Cliques, acertos, o “ploc” do Teco e a voz das letras e dicas.</p>
+            <p class="cfg-desc">Cliques, acertos e o “ploc” do Teco. A voz só sai ao tocar nos ícones 🔊.</p>
           </div>
           <label class="switch"><input type="checkbox" id="cfg-som" checked><span class="track"></span></label>
         </div>
         <button class="hint-speak" id="btn-testar-voz" style="margin-top:10px;">🔊 Testar a voz do Teco</button>
         <p class="cfg-desc" id="voz-nome" style="margin-top:6px;"></p>
+      </div>
+      <div class="cfg-row">
+        <div class="cfg-row-head">
+          <div>
+            <div class="cfg-label">♿ Ler em voz alta automaticamente</div>
+            <p class="cfg-desc">Acessibilidade. Desligado: a voz só sai ao tocar nos ícones 🔊. Ligado: o Teco lê a dica, as letras no Modo Kids e o resultado sozinho.</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="cfg-voz-auto"><span class="track"></span></label>
+        </div>
       </div>
       <div class="cfg-row">
         <button class="cfg-link" id="cfg-link-players">
@@ -822,6 +837,7 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
       <div class="game-main">
         <div class="buddy-row">
           <div class="buddy-card">
+            <span class="voz-badge" aria-hidden="true">🔊</span>
             <svg class="buddy-svg" id="buddy" viewBox="0 0 600 600" role="img" aria-label="Teco, o tatu-bola, que se enrola e ganha peças bobas a cada erro. Toque para ouvir o nome dele">
               <g class="buddy-bob">
                 <use class="teco-pose teco-pose-base" href="#teco-principal"/>
@@ -896,6 +912,7 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
       <h2 class="end-title" id="end-title">Vocês acertaram!</h2>
       <p class="end-sub" id="end-sub">Que festa!</p>
       <div><span class="end-word" id="end-word">GATO</span></div>
+      <button class="hint-speak" id="btn-speak-word" style="margin-top:10px;">🔊 Ouvir a palavra</button>
       <p class="end-hint" id="end-hint"></p>
       <div class="meta-banner" id="meta-banner" hidden></div>
       <div class="panel points-box" id="points-box"></div>
@@ -940,6 +957,7 @@ fill="#E86A2C" stroke="#2E2A33" stroke-width="11" stroke-linejoin="round"/>
       <div><span class="r-emoji">🎯</span><span>Sabe a palavra? <b>Chute</b> e ganhe bônus.</span></div>
       <div><span class="r-emoji">⏰</span><span>Tempo ligado = bônus de rapidez. <b>Modo Kids</b> 🌈 é sem pressa.</span></div>
       <div><span class="r-emoji">⭐</span><span>Todos juntos: meta de <b>100 pontos</b>!</span></div>
+      <div><span class="r-emoji">🔊</span><span>A voz só sai ao tocar nos <b>ícones 🔊</b> — ou ligue <b>“Ler em voz alta automaticamente”</b> nas Configurações.</span></div>
       <div><span class="r-emoji">🚗</span><span>No carro, o <b>motorista só fala</b>; o escriba toca.</span></div>
     </div>
     <div class="overlay-actions">
@@ -1254,7 +1272,7 @@ const VOGAIS = "AEIOU";
 /* ================= Estado ================= */
 const cfg = {
   kids:false, tempoOn:true, tempoSeg:90,
-  dificuldade:"mix", som:true,
+  dificuldade:"mix", som:true, vozAuto:false, /* acessibilidade: voz automática desligada por padrão */
   modo:"coop", nTimes:2, categoria:"surpresa"
 };
 let placarCoop = 0;
@@ -1365,14 +1383,19 @@ function cancelarFala(){
   if(falaTimer){ clearTimeout(falaTimer); falaTimer = null; }
   if("speechSynthesis" in window) try{ speechSynthesis.cancel(); }catch(e){}
 }
+/* Regra da voz (Marx, 2026-12-28): ela NÃO sai sozinha em comandos.
+   Só fala em clique explícito num ícone 🔊 (opcoes.explicita) ou se a
+   acessibilidade "Ler em voz alta automaticamente" estiver ligada. */
 function falar(texto, opcoes){
   if(!cfg.som || !("speechSynthesis" in window)) return;
+  if(!(opcoes && opcoes.explicita) && !cfg.vozAuto) return;
   const espera = (opcoes && opcoes.espera) || 0; /* ms p/ não falar por cima do som */
   const token = ++falaToken;
   if(falaTimer){ clearTimeout(falaTimer); falaTimer = null; }
   const executar = () => {
     falaTimer = null;
     if(token !== falaToken || !cfg.som) return;
+    if(!(opcoes && opcoes.explicita) && !cfg.vozAuto) return;
     try{
       if(!vozEscolhida) atualizarVoz();
       const frases = (texto.match(/[^.!?…]+[.!?…]*/g) || [texto])
@@ -1402,7 +1425,7 @@ function falar(texto, opcoes){
 /* ================= Teco: toque e bordão ================= */
 function tecoFala(el){
   if(el){ el.classList.remove("tapped"); void el.getBoundingClientRect(); el.classList.add("tapped"); }
-  falar("Teco! Enrolei!");
+  falar("Teco! Enrolei!", { explicita:true });
 }
 $("btn-teco-home").addEventListener("click", e => tecoFala(e.currentTarget));
 $("btn-teco-end").addEventListener("click", e => { tecoFala(null); const b = $("buddy"); b.classList.remove("hop"); void b.getBoundingClientRect(); b.classList.add("hop"); });
@@ -1572,6 +1595,7 @@ function sincronizarSettings(){
   $("cfg-kids").checked = cfg.kids;
   $("cfg-tempo").checked = cfg.tempoOn;
   $("cfg-som").checked = cfg.som;
+  $("cfg-voz-auto").checked = cfg.vozAuto;
   document.querySelectorAll("#cfg-tempo-seg button").forEach(b =>
     b.setAttribute("aria-pressed", String(+b.dataset.seg === cfg.tempoSeg)));
   document.querySelectorAll("#cfg-dif-seg button").forEach(b =>
@@ -1600,13 +1624,18 @@ $("cfg-som").addEventListener("change", e => {
   else atualizarVoz();
   somClique();
 });
+$("cfg-voz-auto").addEventListener("change", e => {
+  cfg.vozAuto = e.target.checked;
+  if(!cfg.vozAuto) cancelarFala(); /* desligou: nenhuma fala pendente sai */
+  somClique();
+});
 $("btn-testar-voz").addEventListener("click", () => {
   if(!cfg.som){
     $("voz-nome").textContent = "Som desligado — ligue o som para ouvir o Teco.";
     return;
   }
   atualizarVoz();
-  falar("Oi! Eu sou o Teco! Enrolei!", { espera: 120 });
+  falar("Oi! Eu sou o Teco! Enrolei!", { espera: 120, explicita:true });
 });
 $("cfg-tempo-seg").addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
@@ -1918,10 +1947,13 @@ $("btn-game-exit").addEventListener("click", () => {
 document.querySelector(".buddy-card").addEventListener("click", () => {
   const b = $("buddy");
   b.classList.remove("hop"); void b.getBoundingClientRect(); b.classList.add("hop");
-  falar("Teco! Enrolei!");
+  falar("Teco! Enrolei!", { explicita:true });
+});
+$("btn-speak-word").addEventListener("click", () => {
+  if(rodada) falar("Era " + rodada.item.palavra.toLowerCase() + ".", { espera: 120, explicita:true });
 });
 $("btn-speak-hint").addEventListener("click", () => {
-  if(rodada) falar("Categoria " + rodada.item.categoria.nome + ". " + rodada.item.dica, { espera: 150 });
+  if(rodada) falar("Categoria " + rodada.item.categoria.nome + ". " + rodada.item.dica, { espera: 150, explicita:true });
 });
 
 /* ================= Fim de rodada ================= */
@@ -1968,6 +2000,7 @@ function encerrarRodada(motivo){
       ch === " " ? " " :
       `<span class="ltr" style="color:${cores[i % cores.length]};animation-delay:${i * .09}s">${ch}</span>`
     ).join("");
+    $("btn-speak-word").hidden = !cfg.som;
     $("end-hint").textContent =
       rodada.item.emoji + " " + rodada.item.categoria.nome + " — " + rodada.item.dica;
 

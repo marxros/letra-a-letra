@@ -15,7 +15,8 @@ e ganha a peça boba na carapaça.
   (**Pessoa, Lugar, Coisa, Ano**)
 - Cooperativo contra o app (meta de 100 pontos) ou 2 a 4 times
 - Tempo para acertar opcional (60/90/120 s) com bônus de rapidez
-- Animações, confete, som e voz pt-BR que fala a dica e a letra tocada
+- Animações, confete, sons de efeito e voz pt-BR **só ao tocar nos
+  ícones 🔊** (ou com a acessibilidade ligada, ver abaixo)
 
 O jogo é um app web em `www/index.html` (HTML/CSS/JS puro, sem build)
 embrulhado com [Capacitor](https://capacitorjs.com/) para virar app Android
@@ -28,8 +29,15 @@ Quem fala é a voz do aparelho/navegador (`speechSynthesis`), **sem áudio
 gravado**. O jogo escolhe a melhor voz pt-BR disponível no aparelho
 (vozes naturais/online, Google e Microsoft na frente; voz robótica só se
 não houver alternativa), fala frases curtas e espera os sons de
-acerto/erro/festa terminarem para não falar por cima. No Modo Kids fala a
-letra tocada e a dica, mais devagar.
+acerto/erro/festa terminarem para não falar por cima.
+
+**A voz não sai sozinha em nenhum comando** (decisão de 2026-12-28): ela
+só fala ao tocar num ícone 🔊 — "Ouvir a dica" na partida, o Teco
+(inicial, partida e fim), "Ouvir a palavra" no fim da rodada e "Testar a
+voz do Teco" nas Configurações. Quem quiser a leitura automática liga
+**Configurações → ♿ Ler em voz alta automaticamente** (desligada por
+padrão); aí o Teco volta a ler a dica, a letra tocada no Modo Kids e o
+resultado sozinho, mais devagar no Kids.
 
 Limite honesto: a qualidade depende das vozes instaladas no celular. Se o
 aparelho só tiver uma voz robótica em pt-BR, é ela que vai tocar — o jogo
@@ -209,7 +217,9 @@ do zero.
 - **App abre com fonte diferente da esperada** — sem internet no primeiro
   carregamento, as fontes do Google Fonts não baixam e entra a fonte do
   sistema. O jogo funciona igual (ver Pendências).
-- **Voz não fala** — a dica falada usa a síntese de voz do aparelho; se o
+- **Voz não fala** — primeiro: ela só sai ao tocar nos ícones 🔊 (ou com
+  a acessibilidade "Ler em voz alta automaticamente" ligada). A fala usa
+  a síntese de voz do aparelho; se o
   celular não tiver voz pt-BR instalada (Configurações → Acessibilidade →
   Saída de texto para voz), o jogo segue sem voz. Confira o som nas
   configurações do próprio jogo também.
